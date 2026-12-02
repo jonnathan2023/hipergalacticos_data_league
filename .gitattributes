@@ -1,0 +1,1 @@
+data/entrenamiento.csv filter=lfs diff=lfs merge=lfs -text
