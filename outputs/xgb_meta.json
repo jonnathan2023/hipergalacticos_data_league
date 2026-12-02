@@ -1,0 +1,26 @@
+{
+  "blend_weights": {
+    "xgb_main": 0.35,
+    "xgb_lag1": 0.57,
+    "spline_logistic": 0.08
+  },
+  "disjoint_aug_auc": {
+    "xgb_main": 0.7235746804095011,
+    "xgb_lag1": 0.7244418591230306,
+    "spline_logistic": 0.7198466273997532,
+    "modeler_b_blend": 0.7252324963461371
+  },
+  "std_oot_aug_auc": {
+    "xgb_main": 0.7305284438442247,
+    "xgb_lag1": 0.7306445051215067,
+    "spline_logistic": 0.7225603753681353,
+    "modeler_b_blend": 0.7313203403414329
+  },
+  "n_features_main": 101,
+  "n_features_lag1": 122,
+  "seeds": [
+    42,
+    1024,
+    2025
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "lgbm_variants": {
+    "lgb_reg": {
+      "disjoint_oot_auc": 0.7248177681321899,
+      "standard_oot_auc": 0.7337121643677577,
+      "unseen_oot_auc": 0.6942738581258505,
+      "oot_train_auc": 0.7591797032565696,
+      "train_disjoint_gap": 0.03436193512437968,
+      "full_train_auc": 0.7572596711001882,
+      "oot_rounds": 885,
+      "test_rounds": 940,
+      "n_features": 94
+    },
+    "lgb_et": {
+      "disjoint_oot_auc": 0.7246840067546262,
+      "standard_oot_auc": 0.7325874907047869,
+      "unseen_oot_auc": 0.6925975760131358,
+      "oot_train_auc": 0.7532175370423108,
+      "train_disjoint_gap": 0.028533530287684572,
+      "full_train_auc": 0.7518134239511616,
+      "oot_rounds": 1285,
+      "test_rounds": 1350,
+      "n_features": 94
+    },
+    "lgb_lag1": {
+      "disjoint_oot_auc": 0.7260325528849522,
+      "standard_oot_auc": 0.7336302528850649,
+      "unseen_oot_auc": 0.69462256978386,
+      "oot_train_auc": 0.7617652970037696,
+      "train_disjoint_gap": 0.03573274411881744,
+      "full_train_auc": 0.7598513284289878,
+      "oot_rounds": 630,
+      "test_rounds": 740,
+      "n_features": 106
+    }
+  },
+  "lgbm_blend": {
+    "weights": {
+      "lgb_reg": 0.3,
+      "lgb_et": 0.2,
+      "lgb_lag1": 0.5
+    },
+    "disjoint_oot_auc": 0.7265729724804582,
+    "standard_oot_auc": 0.7345808520272858,
+    "unseen_oot_auc": 0.6952628115436464
+  },
+  "catboost_variants": {
+    "cb_mj": {
+      "disjoint_oot_auc": 0.7233709385915202,
+      "standard_oot_auc": 0.7305102901051144,
+      "unseen_oot_auc": 0.6919366338910931,
+      "oot_train_auc": 0.7528149464900122,
+      "train_disjoint_gap": 0.029444007898491997,
+      "full_train_auc": 0.7499107371901249,
+      "oot_rounds": 900,
+      "test_rounds": 950,
+      "n_features": 94
+    },
+    "cb_lag1": {
+      "disjoint_oot_auc": 0.7240763926750582,
+      "standard_oot_auc": 0.7312539276169163,
+      "unseen_oot_auc": 0.6916463176994486,
+      "oot_train_auc": 0.7576940045365825,
+      "train_disjoint_gap": 0.033617611861524344,
+      "full_train_auc": 0.7543329874147324,
+      "oot_rounds": 750,
+      "test_rounds": 850,
+      "n_features": 106
+    }
+  },
+  "catboost_blend": {
+    "weights": {
+      "cb_mj": 0.35,
+      "cb_lag1": 0.65
+    },
+    "disjoint_oot_auc": 0.7249025378805851,
+    "standard_oot_auc": 0.7318683810692607,
+    "unseen_oot_auc": 0.692778193062823
+  }
+}
