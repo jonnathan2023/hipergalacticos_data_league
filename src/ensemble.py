@@ -39,7 +39,7 @@ from src.data_prep import (  # noqa: E402
     validate_submission,
 )
 
-MODEL_NAMES: list[str] = ["lgbm", "catboost", "xgb_main", "xgb_lag1", "histgb", "spline"]
+MODEL_NAMES: list[str] = ["lgbm", "catboost", "xgb_main", "xgb_lag1", "spline"]
 
 
 def to_logit(p: np.ndarray) -> np.ndarray:
@@ -53,16 +53,15 @@ def to_rank(p: np.ndarray) -> np.ndarray:
 
 
 def build_simplex_grid() -> np.ndarray:
-    """Build 6-model simplex grid (step 0.05) centered on top-performing GBDT + linear region."""
+    """Build 5-model simplex grid (step 0.05) centered on top-performing GBDT + linear region."""
     grid = []
-    for w0 in np.linspace(0.55, 0.85, 7):          # lgbm
-        for w1 in np.linspace(0.00, 0.15, 4):      # catboost
-            for w2 in np.linspace(0.00, 0.10, 3):  # xgb_main
+    for w0 in np.linspace(0.55, 0.90, 8):       # lgbm
+        for w1 in np.linspace(0.00, 0.25, 6):   # catboost
+            for w2 in np.linspace(0.00, 0.15, 4):  # xgb_main
                 for w3 in np.linspace(0.00, 0.25, 6):  # xgb_lag1
-                    for w4 in np.linspace(0.00, 0.25, 6):  # histgb
-                        w5 = round(1.0 - w0 - w1 - w2 - w3 - w4, 4)  # spline
-                        if 0.0 <= w5 <= 0.05:
-                            grid.append([w0, w1, w2, w3, w4, w5])
+                    w4 = round(1.0 - w0 - w1 - w2 - w3, 4)
+                    if 0.0 <= w4 <= 0.10:
+                        grid.append([w0, w1, w2, w3, w4])
     return np.asarray(grid, dtype=np.float64)
 
 
