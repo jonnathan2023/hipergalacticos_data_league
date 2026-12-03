@@ -163,7 +163,7 @@ LAG1_FEATURES: list[str] = [
 
 CAT_FEATURES_USED: list[str] = ["ESTADO_CIVIL", "GENERO", "TIPO_VIVIENDA"]
 
-LGBM_ENSEMBLE_WEIGHTS = {"lgb_reg": 0.30, "lgb_et": 0.20, "lgb_lag1": 0.50}
+LGBM_ENSEMBLE_WEIGHTS = {"lgb_reg": 0.40, "lgb_et": 0.00, "lgb_lag1": 0.60}
 CB_ENSEMBLE_WEIGHTS = {"cb_mj": 0.35, "cb_lag1": 0.65}
 
 
@@ -175,6 +175,10 @@ def build_lgbm_features(
     n_tr = len(train_df)
     cat_dtypes = {c: train_df[c].dtype for c in train_df.select_dtypes("category").columns}
     df_all = pd.concat([train_df, test_df], axis=0, ignore_index=True)
+
+    # Remove Oracle MONTHS_BETWEEN 30-day vs 31-day decimal fingerprint (cuts Aug-vs-Sep drift)
+    df_all["MESES_VIG_CREORI_MIN"] = np.floor(df_all["MESES_VIG_CREORI_MIN"])
+    df_all["ANTIGUEDAD_PRIMER_DESEM_ENT"] = np.floor(df_all["ANTIGUEDAD_PRIMER_DESEM_ENT"])
 
     new_cols: dict[str, np.ndarray | pd.Series] = {}
 
@@ -558,17 +562,17 @@ def main() -> None:
             SELECTED_FEATURES,
             {
                 **base_lgb,
-                "num_leaves": 23,
-                "max_depth": 5,
-                "min_child_samples": 500,
+                "learning_rate": 0.02,
+                "num_leaves": 35,
+                "max_depth": 6,
+                "min_child_samples": 220,
                 "colsample_bytree": 0.50,
                 "subsample": 0.75,
-                "reg_alpha": 10.0,
-                "reg_lambda": 60.0,
-                "min_split_gain": 0.1,
+                "reg_alpha": 5.0,
+                "reg_lambda": 25.0,
             },
-            oot_rounds=885,
-            test_rounds=940,
+            oot_rounds=1200,
+            test_rounds=1300,
             oot_months=may_jul,
             test_months=may_aug,
             fold_splits=fold_splits,
@@ -610,17 +614,17 @@ def main() -> None:
             SELECTED_FEATURES + LAG1_FEATURES,
             {
                 **base_lgb,
-                "num_leaves": 23,
-                "max_depth": 5,
-                "min_child_samples": 450,
+                "learning_rate": 0.02,
+                "num_leaves": 35,
+                "max_depth": 6,
+                "min_child_samples": 220,
                 "colsample_bytree": 0.50,
                 "subsample": 0.75,
-                "reg_alpha": 8.0,
-                "reg_lambda": 50.0,
-                "min_split_gain": 0.1,
+                "reg_alpha": 5.0,
+                "reg_lambda": 25.0,
             },
-            oot_rounds=630,
-            test_rounds=740,
+            oot_rounds=1100,
+            test_rounds=1200,
             oot_months=jun_jul,
             test_months=jun_aug,
             fold_splits=fold_splits,
