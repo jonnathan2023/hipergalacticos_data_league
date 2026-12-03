@@ -10,9 +10,9 @@ El **Reto 1** consiste en estimar la probabilidad (`PROBABILIDAD`) de que cada c
 
 | Métrica de Validación (Agosto 2025, 68,514 filas) | Resultado Final (Ensemble) |
 |---|---:|
-| **ROC-AUC OOT Client-Disjoint** *(clientes no vistos en train, cero fuga)* | **0.72668** |
-| **ROC-AUC OOT Estándar** *(corte completo de agosto)* | **0.73427** |
-| **Estabilidad Test vs Validación (`KS` Sep vs Ago)** | **0.0263** |
+| **ROC-AUC OOT Client-Disjoint** *(clientes no vistos en train, cero fuga)* | **0.72684** (Nested: **0.72682**) |
+| **ROC-AUC OOT Estándar** *(corte completo de agosto)* | **0.73390** |
+| **Estabilidad Test vs Validación (`KS` Sep vs Ago)** | **0.0287** |
 
 ---
 
@@ -102,18 +102,19 @@ Para garantizar que los modelos generalicen a octubre y no memoricen clientes ni
 | **Blend CatBoost** (`0.35*mj + 0.65*lag1`) | — | **0.72490** | **0.73187** | — | — |
 | `xgb_main` (XGBoost 3 seeds) | 101 | 0.72357 | 0.73053 | — | — |
 | `xgb_lag1` (XGBoost + lags 1m, 3 seeds) | 122 | 0.72444 | 0.73064 | — | — |
+| `histgb` (HistGradientBoosting 3 seeds) | 103 | **0.72525** | 0.73104 | — | — |
 | `spline_logistic` | — | 0.71985 | 0.72256 | — | — |
-| **Ensemble Final (`src/ensemble.py`)** | — | **0.72668** | **0.73427** | — | — |
+| **Ensemble Final (`src/ensemble.py`)** | — | **0.72684** | **0.73390** | — | — |
 
 ---
 
 ## 5. Ensamble Final y Verificación del Envío (`src/ensemble.py`)
 
 - **Combinación óptima (Nested 5-fold GroupKFold en escala `logit`)**:
-  $$\text{logit}(p_{\text{final}}) = 0.81 \cdot \text{logit}(p_{\text{LightGBM}}) + 0.04 \cdot \text{logit}(p_{\text{CatBoost}}) + 0.15 \cdot \text{logit}(p_{\text{XGB\_Lag1}})$$
+  $$\text{logit}(p_{\text{final}}) = 0.67 \cdot \text{logit}(p_{\text{LightGBM}}) + 0.24 \cdot \text{logit}(p_{\text{HistGB}}) + 0.09 \cdot \text{logit}(p_{\text{XGB\_Lag1}})$$
 - **Validación de `submissions/submission.csv`**:
   - `68,248` filas de predicción (`68,249` líneas con cabecera `ID_REGISTRO,PROBABILIDAD`), coincidencia exacta fila por fila con `data/plantilla_envio.csv` y `data/prueba.csv`.
-  - Cero `NaN` o infinitos; `68,248` probabilidades únicas en `[0.01103, 0.81753]` (`mediana = 0.18726`, `media = 0.21925`, `std = 0.14312`).
+  - Cero `NaN` o infinitos; `68,248` probabilidades únicas en `[0.01084, 0.81380]` (`mediana = 0.18809`, `media = 0.21980`, `std = 0.14311`).
 
 ---
 
