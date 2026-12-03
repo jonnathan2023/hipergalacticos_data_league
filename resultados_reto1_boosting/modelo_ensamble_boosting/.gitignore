@@ -1,0 +1,6 @@
+data/
+*.txt
+__pycache__/
+*.pkl
+artifacts/features/*.parquet
+artifacts/features/*.pkl

@@ -1,0 +1,32 @@
+{
+  "stability": {
+    "catboost": {
+      "psi_pred": 0.04101675753372151,
+      "media_val": 0.18455542957698823,
+      "media_test": 0.21168602244819737,
+      "n_test": 68248,
+      "nulos_test": 0
+    },
+    "hgb_fe_reg": {
+      "psi_pred": 0.04292380467115091,
+      "media_val": 0.18450375221669515,
+      "media_test": 0.21172907126841348,
+      "n_test": 68248,
+      "nulos_test": 0
+    },
+    "lightgbm_tuned": {
+      "psi_pred": 0.04180482899952029,
+      "media_val": 0.18444218286797434,
+      "media_test": 0.2117367619155552,
+      "n_test": 68248,
+      "nulos_test": 0
+    },
+    "xgboost_tuned": {
+      "psi_pred": 0.039623456528064024,
+      "media_val": 0.18444823188542536,
+      "media_test": 0.2115050559602626,
+      "n_test": 68248,
+      "nulos_test": 0
+    }
+  }
+}

@@ -1,0 +1,28 @@
+variable,grupo,justificacion,pct_nulos_train,pct_nulos_test
+fe_ratio__SALDO_VIGENTE__INGRESO,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.57,0.52
+fe_ratio__SALCAP_TOT_RCC__INGRESO,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.57,0.52
+fe_ratio__MTOUSO_TARJETA_RCC__INGRESO,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.57,0.52
+fe_ratio__SALDO_CONSUMO_PROM_RCC_ULT3M__INGRESO,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.57,0.52
+fe_ratio__MTOUSO_TARJETA_RCC__SALCAP_TOT_RCC,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.0,0.0
+fe_ratio__SALDO_CONSUMO_PROM_RCC_ULT3M__SALCAP_TOT_RCC,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.0,0.0
+fe_ratio__SALDO_CONVENIO_PROM_RCC_ULT12M__SALCAP_TOT_RCC,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.0,0.0
+fe_ratio__SALDO_VIGENTE__MONTO_DESEMBOLSADO_ENT,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.1,0.05
+fe_ratio__SALDO_VIGENTE__TICKET_PROMEDIO_DESEM_ENT_ULTTOTAL,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.1,0.05
+fe_ratio__MESES_PENDIENTES_MAX__PLAZO_MESES_MIN_ORI,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.0,0.0
+fe_ratio__NRO_CUO_PAG_MIN__PLAZO_MESES_MIN_ORI,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.0,0.0
+fe_ratio__NRO_DESEMBOLSOS_ENT_ULT60M__NRO_MESES_ACTIVO_ENT_ULT60M,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.53,0.43
+fe_ratio__NRO_DESEMBOLSOS_ENT_ULT60M__ANTIGUEDAD_PRIMER_DESEM_ENT,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.53,0.43
+fe_ratio__NROENT_DIR_CONSUMO_RCC_3M__NROENT_TOT_RCC,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.0,0.0
+fe_ratio__ANTIGUEDAD_PRIMER_DESEM_ENT__ANTIGÜEDAD_SF,fe_ratio,"Ratio financiero: normaliza magnitudes por capacidad/limite; los niveles absolutos varian por cliente, los ratios capturan utilizacion/endeudamiento relativo.",0.1,0.06
+fe_rank__SALDO_VIGENTE,fe_rank,Percentil dentro del mes: elimina drift de nivel entre meses (estabilidad).,0.0,0.0
+fe_rank__SALCAP_TOT_RCC,fe_rank,Percentil dentro del mes: elimina drift de nivel entre meses (estabilidad).,0.0,0.0
+fe_rank__INGRESO,fe_rank,Percentil dentro del mes: elimina drift de nivel entre meses (estabilidad).,0.57,0.52
+fe_rank__MTOUSO_TARJETA_RCC,fe_rank,Percentil dentro del mes: elimina drift de nivel entre meses (estabilidad).,0.0,0.0
+fe_rank__SALDO_CONSUMO_PROM_RCC_ULT3M,fe_rank,Percentil dentro del mes: elimina drift de nivel entre meses (estabilidad).,0.0,0.0
+fe_row__n_nulos,fe_row,Conteos por fila (nulos/ceros/positivos): intensidad de relacion financiera.,0.0,0.0
+fe_row__n_ceros,fe_row,Conteos por fila (nulos/ceros/positivos): intensidad de relacion financiera.,0.0,0.0
+fe_row__n_positivos,fe_row,Conteos por fila (nulos/ceros/positivos): intensidad de relacion financiera.,0.0,0.0
+fe_nan__INGRESO,fe_nan,"Indicador de nulo: el faltante puede ser informativo (sin producto, sin reporte).",0.0,0.0
+fe_nan__NRO_DESEMBOLSOS_ENT_ULT60M,fe_nan,"Indicador de nulo: el faltante puede ser informativo (sin producto, sin reporte).",0.0,0.0
+fe_nan__ANTIGUEDAD_PRIMER_DESEM_ENT,fe_nan,"Indicador de nulo: el faltante puede ser informativo (sin producto, sin reporte).",0.0,0.0
+fe_nan__NIVEL_EDUCATIVO,fe_nan,"Indicador de nulo: el faltante puede ser informativo (sin producto, sin reporte).",0.0,0.0

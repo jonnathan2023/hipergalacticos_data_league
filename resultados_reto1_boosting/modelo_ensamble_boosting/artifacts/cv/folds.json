@@ -1,0 +1,32 @@
+{
+  "scheme": "expanding_sin_julio_para_agosto",
+  "gap": 0,
+  "min_train": 1,
+  "max_train": null,
+  "nota": "El fold de agosto excluye julio del entrenamiento: TARGET de julio y agosto estan correlacionados 0.61 para el mismo cliente (vs 0.15-0.19 en otros meses); con julio en train el modelo memoriza clientes y el AUC de agosto se infla.",
+  "folds": [
+    {
+      "fold": 0,
+      "train_periods": [
+        "2025-05-31"
+      ],
+      "val_period": "2025-06-30"
+    },
+    {
+      "fold": 1,
+      "train_periods": [
+        "2025-05-31",
+        "2025-06-30"
+      ],
+      "val_period": "2025-07-31"
+    },
+    {
+      "fold": 2,
+      "train_periods": [
+        "2025-05-31",
+        "2025-06-30"
+      ],
+      "val_period": "2025-08-31"
+    }
+  ]
+}

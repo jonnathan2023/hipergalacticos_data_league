@@ -1,0 +1,39 @@
+[datos] origen=features | train=(272730, 79) | test=(68248, 77) | features=61 (cat=5)
+[folds] artifacts/cv/folds.json: 2025-05-31->2025-06-30, 2025-05-31+2025-06-30->2025-07-31, 2025-05-31+2025-06-30->2025-08-31
+
+Baseline CatBoost: AUC por fold [0.7137 0.7399 0.7213] | media 0.7250 | std 0.0110 | iters [682, 870, 494] | 223s
+
+[optuna-TPE] mejor score 0.7205 vs baseline 0.7195
+Parametros: {'depth': 6, 'learning_rate': 0.02574484951056643, 'l2_leaf_reg': 15.30883741573138, 'random_strength': 0.3727532183988541, 'bagging_temperature': 1.9737738732010346, 'rsm': 0.8861223846483287, 'border_count': 128, 'one_hot_max_size': 2}
+
+CV final por mes:
+       val  auc_ensemble_semillas  auc_semilla_media  auc_semilla_std
+2025-06-30                 0.7151             0.7147           0.0002
+2025-07-31                 0.7407             0.7404           0.0002
+2025-08-31                 0.7226             0.7223           0.0002
+AUC medio: 0.7261 | std: 0.0108
+Iteraciones modelo final: 1850 (mediana best_iter=1423)
+[OK] artifacts/preds/oof_catboost.csv y test_catboost.csv
+
+Top 20 SHAP (mes de validacion 2025-08-31):
+                                                         variable  mean_abs_shap  mean_shap  corr_valor_shap
+                                              PROM_INC_RCC_ULT60M        0.28363    0.00966         -0.97940
+                                        NROENT_DIR_CONSUMO_RCC_3M        0.20355    0.00094          0.88585
+                                                   SALCAP_TOT_RCC        0.11068   -0.00022          0.83396
+                                               MTOUSO_TARJETA_RCC        0.09570    0.00238          0.70474
+fe_ratio__NRO_DESEMBOLSOS_ENT_ULT60M__NRO_MESES_ACTIVO_ENT_ULT60M        0.09235    0.00311          0.98005
+                                                          INGRESO        0.08906    0.00183          0.96744
+                                                             EDAD        0.06997    0.00272         -0.98232
+                                              NROENT_USO_TARJ_RCC        0.06256   -0.00219          0.79689
+                                                   NROENT_TOT_RCC        0.06195    0.00054          0.87483
+                                                RATIOSALDO_RCC_3M        0.05388    0.00337         -0.38770
+                                             MESES_PENDIENTES_MAX        0.04236   -0.00209         -0.28559
+fe_ratio__NRO_DESEMBOLSOS_ENT_ULT60M__ANTIGUEDAD_PRIMER_DESEM_ENT        0.04046    0.00032          0.96896
+                                                     TASA_MIN_ENT        0.03833   -0.00296         -0.70270
+           fe_ratio__SALDO_CONSUMO_PROM_RCC_ULT3M__SALCAP_TOT_RCC        0.03765    0.00627         -0.48010
+                            fe_ratio__MTOUSO_TARJETA_RCC__INGRESO        0.03619   -0.00073          0.73998
+                                                          SOW_ENT        0.03295    0.00432         -0.54265
+                  fe_ratio__SALDO_VIGENTE__MONTO_DESEMBOLSADO_ENT        0.03288    0.00011         -0.93571
+         fe_ratio__SALDO_CONVENIO_PROM_RCC_ULT12M__SALCAP_TOT_RCC        0.03159   -0.00346          0.81119
+                                 fe_ratio__SALDO_VIGENTE__INGRESO        0.02981    0.00127         -0.61361
+             fe_ratio__ANTIGUEDAD_PRIMER_DESEM_ENT__ANTIGÜEDAD_SF        0.02850   -0.00016         -0.81577

@@ -1,0 +1,9 @@
+componentes: [('catboost', np.float64(0.3333333333333333)), ('lightgbm_tuned', np.float64(0.3333333333333333)), ('xgboost_tuned', np.float64(0.3333333333333333))] | espacio: rank
+[datos] origen=features | train=(272730, 79) | test=(68248, 77) | features=61 (cat=5)
+filas con julio=272,730 | sin julio=204,205
+  catboost: catboost iter=1850 semillas=[2000, 2001, 2002] | spearman con/sin julio=0.9916
+  lightgbm_tuned: lightgbm iter=1221 semillas=[500, 501] | spearman con/sin julio=0.9913
+  xgboost_tuned: xgboost iter=810 semillas=[500, 501] | spearman con/sin julio=0.9905
+[OK] submissions/submission_ens3_boost.csv: 68248 filas | media=0.50001 | distintos=61,272
+[OK] submissions/submission_ens3_boost_sin_julio.csv: 68248 filas | media=0.50001 | distintos=61,314
+spearman (a) vs (b): 0.9928

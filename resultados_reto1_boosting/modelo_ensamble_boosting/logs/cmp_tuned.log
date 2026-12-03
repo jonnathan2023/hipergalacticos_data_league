@@ -1,0 +1,19 @@
+[datos] origen=features | train=(272730, 79) | test=(68248, 77) | features=61 (cat=5)
+[folds] artifacts/cv/folds.json -> validacion en ['2025-06-30', '2025-07-31', '2025-08-31']
+[modelos] ['lightgbm', 'xgboost']
+  [lightgbm] tuning -> score 0.7209319081612873
+  [lightgbm_tuned] AUC por mes [0.7158 0.7403 0.7224] | media 0.7262 | std 0.0104 | 1357.8s
+  [xgboost] tuning -> score 0.7208728155135178
+  [xgboost_tuned] AUC por mes [0.7158 0.7404 0.7223] | media 0.7261 | std 0.0104 | 1965.6s
+
+# Comparacion (ordenado por media - lambda*std)
+        modelo  auc_2025-06-30  auc_2025-07-31  auc_2025-08-31  auc_media  auc_std  auc_peor_mes  std_entre_semillas  iter_final    seg  score_estable
+lightgbm_tuned          0.7158          0.7403          0.7224     0.7262   0.0104        0.7158              0.0000        1221 1357.8         0.7210
+ xgboost_tuned          0.7158          0.7404          0.7223     0.7261   0.0104        0.7158              0.0001         810 1965.6         0.7209
+
+# Correlacion de rangos entre OOF (menor = mas diversidad para ensamblar)
+                lightgbm_tuned  xgboost_tuned
+lightgbm_tuned          1.0000         0.9956
+xgboost_tuned           0.9956         1.0000
+
+Siguiente paso: roc-auc-analysis (significancia con DeLong/bootstrap) y ensemble-optimization.

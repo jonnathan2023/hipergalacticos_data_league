@@ -1,0 +1,66 @@
+# Analisis ROC-AUC | modelos: ['catboost', 'hgb_fe_reg', 'lightgbm_tuned', 'xgboost_tuned'] | filas OOF alineadas: 205,661 | meses: ['2025-06-30', '2025-07-31', '2025-08-31']
+
+        modelo         auc_2025-06-30         auc_2025-07-31         auc_2025-08-31  auc_media      ic95_media  std_meses  peor_mes  gini_medio  ks_medio  auc_pooled_ref  brier
+lightgbm_tuned 0.7158 [0.7110-0.7202] 0.7403 [0.7358-0.7446] 0.7224 [0.7177-0.7267]     0.7262 [0.7235-0.7286]     0.0104    0.7158      0.4523    0.3295          0.7253 0.1535
+ xgboost_tuned 0.7158 [0.7109-0.7201] 0.7404 [0.7360-0.7447] 0.7223 [0.7176-0.7268]     0.7261 [0.7234-0.7286]     0.0104    0.7158      0.4523    0.3301          0.7252 0.1535
+      catboost 0.7151 [0.7104-0.7194] 0.7407 [0.7365-0.7450] 0.7226 [0.7181-0.7270]     0.7261 [0.7236-0.7287]     0.0108    0.7151      0.4523    0.3287          0.7253 0.1535
+    hgb_fe_reg 0.7137 [0.7087-0.7180] 0.7389 [0.7345-0.7432] 0.7212 [0.7169-0.7256]     0.7246 [0.7220-0.7273]     0.0106    0.7137      0.4492    0.3269          0.7236 0.1538
+
+Nota: la metrica de decision es el AUC medio por mes (cada mes imita el escenario de test). El AUC pooled mezcla meses con tasas base distintas y puede diferir.
+
+# Comparacion con el mejor modelo (DeLong por mes, bootstrap pareado en la media)
+         mejor            vs  dif_auc_media     ic95_dif_boot  p_boot_(dif<=0)  delong_p_2025-06-30  delong_p_2025-07-31  delong_p_2025-08-31
+lightgbm_tuned      catboost         0.0000 [-0.0004, 0.0004]            0.470               0.1067               0.1712               0.5717
+lightgbm_tuned    hgb_fe_reg         0.0016  [0.0012, 0.0020]            0.000               0.0000               0.0000               0.0005
+lightgbm_tuned xgboost_tuned         0.0000 [-0.0002, 0.0003]            0.432               0.8491               0.6666               0.6505
+Interpretacion: si el IC95 de la diferencia incluye 0, la mejora NO es estadisticamente robusta; preferir el modelo mas estable o ensamblar.
+
+[grafico] artifacts/auc/roc_by_month.png
+
+# Analisis de probabilidades (lightgbm_tuned)
+          count     mean      std      min      10%      50%      90%      max
+clase                                                                         
+0      160437.0  0.16044  0.10926  0.01020  0.04869  0.13248  0.31254  0.76528
+1       45224.0  0.26200  0.14056  0.01218  0.09518  0.23964  0.46364  0.78895
+
+Captura por decil (1 = mayor score):
+           n  positivos  p_media    tasa  captura_acum    lift
+decil                                                         
+1      20567      10612   0.4537  0.5160        0.2347  2.3464
+2      20566       7675   0.3141  0.3732        0.4044  1.6971
+3      20566       6174   0.2492  0.3002        0.5409  1.3652
+4      20566       5197   0.2045  0.2527        0.6558  1.1492
+5      20566       4297   0.1686  0.2089        0.7508  0.9502
+6      20566       3630   0.1376  0.1765        0.8311  0.8027
+7      20566       2854   0.1102  0.1388        0.8942  0.6311
+8      20566       2214   0.0861  0.1077        0.9431  0.4896
+9      20566       1611   0.0639  0.0783        0.9788  0.3562
+10     20566        960   0.0397  0.0467        1.0000  0.2123
+
+Calibracion (p media vs tasa observada por decil de score):
+                  p_media  tasa_obs      n
+bin                                       
+(0.0092, 0.0529]   0.0397    0.0467  20567
+(0.0529, 0.0749]   0.0639    0.0783  20566
+(0.0749, 0.0978]   0.0861    0.1077  20566
+(0.0978, 0.123]    0.1102    0.1388  20566
+(0.123, 0.152]     0.1376    0.1765  20566
+(0.152, 0.186]     0.1687    0.2090  20566
+(0.186, 0.225]     0.2045    0.2527  20566
+(0.225, 0.277]     0.2492    0.3002  20566
+(0.277, 0.359]     0.3141    0.3732  20566
+(0.359, 0.789]     0.4537    0.5160  20566
+
+# Estabilidad de la prediccion: validacion 2025-08-31 vs test
+- catboost: PSI=0.0410 | media val=0.18456 | media test=0.21169
+- hgb_fe_reg: PSI=0.0429 | media val=0.18450 | media test=0.21173
+- lightgbm_tuned: PSI=0.0418 | media val=0.18444 | media test=0.21174
+- xgboost_tuned: PSI=0.0396 | media val=0.18445 | media test=0.21151
+
+Correlacion de Spearman entre modelos en test:
+                catboost  hgb_fe_reg  lightgbm_tuned  xgboost_tuned
+catboost          1.0000      0.9912          0.9929         0.9892
+hgb_fe_reg        0.9912      1.0000          0.9938         0.9901
+lightgbm_tuned    0.9929      0.9938          1.0000         0.9961
+xgboost_tuned     0.9892      0.9901          0.9961         1.0000
+PSI > 0.25 en la prediccion indica cambio fuerte de poblacion: revisar drift (data-audit) y preferir variables estables / ranks por mes.

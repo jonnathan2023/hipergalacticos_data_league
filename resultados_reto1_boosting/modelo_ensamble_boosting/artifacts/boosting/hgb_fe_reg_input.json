@@ -1,0 +1,1 @@
+{"params": {"max_leaf_nodes": 15, "min_samples_leaf": 500, "l2_regularization": 5.0, "learning_rate": 0.05}}

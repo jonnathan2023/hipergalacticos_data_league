@@ -1,0 +1,35 @@
+{
+  "train_paths": [
+    "data/entrenamiento.txt"
+  ],
+  "test_paths": [
+    "data/prueba.csv"
+  ],
+  "id_col": "ID_REGISTRO",
+  "target_col": "TARGET",
+  "period_col": "FECHA",
+  "period_from_filename_regex": null,
+  "period_order": [
+    "2025-05-31",
+    "2025-06-30",
+    "2025-07-31",
+    "2025-08-31"
+  ],
+  "test_period": "2025-09-30",
+  "drop_cols": [],
+  "cat_cols": [
+    "PEOR_CALIFICACION_RCC_ULT12M",
+    "GENERO",
+    "ESTADO_CIVIL",
+    "TIPO_VIVIENDA",
+    "NIVEL_EDUCATIVO"
+  ],
+  "sep": ",",
+  "encoding": null,
+  "decimal": ".",
+  "submission": {
+    "id_col": "ID_REGISTRO",
+    "pred_col": "PROBABILIDAD",
+    "sample_path": "data/plantilla_envio.csv"
+  }
+}

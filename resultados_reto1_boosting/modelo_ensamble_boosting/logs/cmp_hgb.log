@@ -1,0 +1,10 @@
+[datos] origen=features | train=(272730, 79) | test=(68248, 77) | features=61 (cat=5)
+[folds] artifacts/cv/folds.json -> validacion en ['2025-06-30', '2025-07-31', '2025-08-31']
+[modelos] ['hgb']
+  [hgb_fe_reg] AUC por mes [0.7137 0.7389 0.7212] | media 0.7246 | std 0.0106 | 207.0s
+
+# Comparacion (ordenado por media - lambda*std)
+    modelo  auc_2025-06-30  auc_2025-07-31  auc_2025-08-31  auc_media  auc_std  auc_peor_mes  std_entre_semillas  iter_final   seg  score_estable
+hgb_fe_reg          0.7137          0.7389          0.7212     0.7246   0.0106        0.7137                 0.0         552 207.0         0.7193
+
+Siguiente paso: roc-auc-analysis (significancia con DeLong/bootstrap) y ensemble-optimization.

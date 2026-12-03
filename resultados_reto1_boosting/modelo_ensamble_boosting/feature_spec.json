@@ -1,0 +1,37 @@
+{
+  "_justificacion": {
+    "ratios": "Normalizan deuda/uso por capacidad de pago (INGRESO) y por deuda total; miden avance del credito vigente (saldo vs monto/ticket, meses pendientes vs plazo) y frecuencia historica de desembolsos. Todas las columnas vienen del diccionario oficial.",
+    "rank_in_period": "Percentil del monto dentro del mismo corte: neutraliza cambios de nivel entre meses.",
+    "missing_flags": "Faltante informativo: sin ingreso declarado o sin historial de desembolsos en la entidad.",
+    "row_stats": "Cantidad de nulos/ceros/positivos: intensidad de relacion financiera.",
+    "sin_lags": "No se crean rezagos ni historia del TARGET: ID_REGISTRO no enlaza clientes entre meses y la re-identificacion esta pendiente de consulta a la organizacion."
+  },
+  "ratios": [
+    ["SALDO_VIGENTE", "INGRESO"],
+    ["SALCAP_TOT_RCC", "INGRESO"],
+    ["MTOUSO_TARJETA_RCC", "INGRESO"],
+    ["SALDO_CONSUMO_PROM_RCC_ULT3M", "INGRESO"],
+    ["MTOUSO_TARJETA_RCC", "SALCAP_TOT_RCC"],
+    ["SALDO_CONSUMO_PROM_RCC_ULT3M", "SALCAP_TOT_RCC"],
+    ["SALDO_CONVENIO_PROM_RCC_ULT12M", "SALCAP_TOT_RCC"],
+    ["SALDO_VIGENTE", "MONTO_DESEMBOLSADO_ENT"],
+    ["SALDO_VIGENTE", "TICKET_PROMEDIO_DESEM_ENT_ULTTOTAL"],
+    ["MESES_PENDIENTES_MAX", "PLAZO_MESES_MIN_ORI"],
+    ["NRO_CUO_PAG_MIN", "PLAZO_MESES_MIN_ORI"],
+    ["NRO_DESEMBOLSOS_ENT_ULT60M", "NRO_MESES_ACTIVO_ENT_ULT60M"],
+    ["NRO_DESEMBOLSOS_ENT_ULT60M", "ANTIGUEDAD_PRIMER_DESEM_ENT"],
+    ["NROENT_DIR_CONSUMO_RCC_3M", "NROENT_TOT_RCC"],
+    ["ANTIGUEDAD_PRIMER_DESEM_ENT", "ANTIGÜEDAD_SF"]
+  ],
+  "signed_log": [],
+  "rank_in_period": ["SALDO_VIGENTE", "SALCAP_TOT_RCC", "INGRESO", "MTOUSO_TARJETA_RCC", "SALDO_CONSUMO_PROM_RCC_ULT3M"],
+  "freq_encoding": [],
+  "row_stats": true,
+  "missing_flags": ["INGRESO", "NRO_DESEMBOLSOS_ENT_ULT60M", "ANTIGUEDAD_PRIMER_DESEM_ENT", "NIVEL_EDUCATIVO"],
+  "interactions": [],
+  "lags": {"cols": [], "lags": [1]},
+  "deltas": {"cols": [], "k": 1},
+  "rolling": {"cols": [], "window": 3},
+  "target_history": {"enabled": false, "min_lag": 1},
+  "target_encoding": {"cols": [], "smoothing": 50, "min_lag": 1}
+}

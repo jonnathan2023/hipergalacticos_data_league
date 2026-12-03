@@ -1,0 +1,15 @@
+# Ensamblado (rank) | modelos ['catboost', 'hgb_fe_reg', 'lightgbm_tuned', 'xgboost_tuned'] | meses OOF ['2025-06-30', '2025-07-31', '2025-08-31']
+
+AUC medio por mes de cada modelo: {'catboost': 0.72614, 'hgb_fe_reg': 0.72459, 'lightgbm_tuned': 0.72617, 'xgboost_tuned': 0.72615}
+(stack_fwd se evalua solo en ['2025-07-31', '2025-08-31']; mean en esos meses = 0.73189)
+
+     metodo  auc_2025-06-30  auc_2025-07-31  auc_2025-08-31  auc_media_fuera_mes     std  meses_eval
+  stack_fwd             NaN         0.74118         0.72311              0.73214 0.00904           2
+   weighted         0.71622         0.74121         0.72309              0.72684 0.01054           3
+       hill         0.71625         0.74113         0.72308              0.72682 0.01050           3
+       mean         0.71607         0.74090         0.72289              0.72662 0.01047           3
+best_single         0.71509         0.74031         0.72229              0.72590 0.01061           3
+
+[decision] metodo=mean | pesos finales (ajustados con TODOS los meses OOF): {'catboost': 0.25, 'hgb_fe_reg': 0.25, 'lightgbm_tuned': 0.25, 'xgboost_tuned': 0.25}
+  stacking forward (meses evaluables) = 0.73214; no se elige automaticamente por evaluarse en menos meses.
+[OK] artifacts/preds/test_ensemble.csv (68,248 filas). Nota: con space=rank el score es un percentil (0-1], valido para ROC-AUC.

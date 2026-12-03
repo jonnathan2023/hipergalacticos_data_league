@@ -1,0 +1,16 @@
+{
+  "params": {
+    "depth": 6,
+    "learning_rate": 0.02574484951056643,
+    "l2_leaf_reg": 15.30883741573138,
+    "random_strength": 0.3727532183988541,
+    "bagging_temperature": 1.9737738732010346,
+    "rsm": 0.8861223846483287,
+    "border_count": 128,
+    "one_hot_max_size": 2
+  },
+  "score": 0.7204504158046404,
+  "baseline_score": 0.7194708746298386,
+  "lambda_std": 0.5,
+  "motor": "optuna-TPE"
+}
