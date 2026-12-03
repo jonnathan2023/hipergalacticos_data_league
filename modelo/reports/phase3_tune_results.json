@@ -1,0 +1,459 @@
+{
+  "chosen_feature_set": "B1_plus_10_deltas",
+  "n_features": 99,
+  "chosen_features": [
+    "MESES_PENDIENTES_MAX",
+    "AVANCE_MONTO_MAX",
+    "NRO_CUO_PAG_MIN",
+    "MESES_VIG_CREORI_MIN",
+    "AVANCE_CUO_TOT",
+    "ANTIGUEDAD_PRIMER_DESEM_ENT",
+    "NRO_MESES_ACTIVO_ENT_ULT60M",
+    "PEOR_CALIFICACION_RCC_ULT12M",
+    "MONTO_DESEMBOLSADO_ENT",
+    "TASA_MIN_ENT",
+    "PLAZO_PROM_MESES_ENT",
+    "TASA_MAX_ENT",
+    "SALDO_STDDEV_ENT_ULT6M",
+    "SALDO_STDDEV_ENT_ULT12M",
+    "SALDO_STDDEV_ENT_ULT24M",
+    "SALDO_STDDEV_ENT_ULT60M",
+    "SALDO_COEF_VAR_ENT_ULT6M",
+    "SALDO_COEF_VAR_ENT_ULT12M",
+    "SALDO_COEF_VAR_ENT_ULT24M",
+    "SALDO_COEF_VAR_ENT_ULTTOTAL",
+    "TICKET_PROMEDIO_DESEM_ENT_ULTTOTAL",
+    "NRO_DESEMBOLSOS_ENT_ULT60M",
+    "NRO_PRODUCTOS_ENT_ULTTOTAL",
+    "NRO_CREDITOS_ACTUAL_ENT",
+    "SALDO_VIGENTE",
+    "TASA_MAXIMA_ACTUAL_ENT",
+    "NROENT_USO_TARJ_RCC",
+    "NROENT_TOT_RCC",
+    "SOW_ENT",
+    "SALCAP_TOT_RCC",
+    "NROENT_DIR_CONSUMO_RCC_3M",
+    "MTOUSO_TARJETA_RCC",
+    "RATIOSALDO_RCC_3M",
+    "PEOR_ATRASO_RCC",
+    "SALDO_CMAC_ENTRE_SALDOTOT",
+    "SALDO_CMAC_ENTRE_SALDOTOT_3M",
+    "PROM_INC_RCC_ULT60M",
+    "INGRESO",
+    "GENERO",
+    "EDAD",
+    "ESTADO_CIVIL",
+    "TIPO_VIVIENDA",
+    "NIVEL_EDUCATIVO",
+    "SALDO_CONVENIO_PROM_RCC_ULT12M",
+    "SALDO_CONSUMO_PROM_RCC_ULT3M",
+    "miss_desem_block",
+    "miss_prom_inc_rcc",
+    "miss_ingreso",
+    "miss_nro_desem_60m",
+    "miss_nivel_educativo",
+    "miss_rcc_core",
+    "PLAZO_MIN_ORI_MESES",
+    "ANTIGUEDAD_SF_CAPPED",
+    "ANTIGUEDAD_SF_AT_CAP",
+    "es_avance_negativo",
+    "PEOR_CALIF_RCC_ORD",
+    "es_normal_12m",
+    "tiene_tarjeta_rcc",
+    "tiene_convenio_rcc",
+    "tiene_atraso_rcc",
+    "DEUDA_EXT_RCC",
+    "FLAG_SALDO_ENT_GT_RCC",
+    "DEUDA_EXT_POR_ENT",
+    "SALCAP_SOBRE_INGRESO",
+    "SALDO_VIG_SOBRE_INGRESO",
+    "TARJETA_SOBRE_INGRESO",
+    "CUOTA_EST_MENSUAL",
+    "CUOTA_SOBRE_INGRESO",
+    "TARJETA_SHARE_DEUDA",
+    "CONVENIO_SHARE_DEUDA",
+    "CONSUMO3M_SHARE_DEUDA",
+    "ES_EXCLUSIVO_SOW100",
+    "ES_SOLO_CMAC",
+    "DEUDA_NO_CMAC_EST",
+    "DIFF_SOW_VS_SALDO_RATIO",
+    "DIFF_SALDO_CONT_VS_RCC_ENT",
+    "TASA_SPREAD_ENT",
+    "TASA_ACTUAL_VS_MIN",
+    "TASA_ACTUAL_VS_MAX",
+    "GAP_AVANCE_CUO_MONTO",
+    "RATIO_VIG_PLAZO_ORI",
+    "PROX_FIN_CREDITO_3M",
+    "DESEM_POR_PRODUCTO",
+    "FREQ_DESEM_ANUAL",
+    "CANCELO_ENT_DIR_3M",
+    "DIFF_ANTIG_ENT_SF",
+    "ACCEL_SALDO_STD_6_24",
+    "ACCEL_CV_6_24",
+    "MIGRACION_CMAC_3M",
+    "d1_SALCAP_TOT_RCC",
+    "d1_SALCAP_PCT",
+    "d1_SALDO_VIGENTE",
+    "d1_NROENT_TOT_RCC",
+    "d1_NROENT_USO_TARJ_RCC",
+    "d1_MTOUSO_TARJETA_RCC",
+    "d1_SOW_ENT",
+    "d1_NRO_DESEMBOLSOS_ENT",
+    "d1_RATIOSALDO_RCC_3M",
+    "d1_TASA_MAXIMA_ACTUAL_ENT"
+  ],
+  "step1_delta_comparison_train_base": {
+    "B1_puro": {
+      "clean_intra_auc": 0.72479,
+      "month_aucs": {
+        "2025-05-31": 0.73227,
+        "2025-06-30": 0.71731,
+        "2025-07-31": 0.74174
+      },
+      "train_clean_auc": 0.77493,
+      "gap": 0.05014,
+      "median_best_iter": 286,
+      "mean_best_iter": 310.6
+    },
+    "B1_plus_5_core_deltas": {
+      "clean_intra_auc": 0.72414,
+      "month_aucs": {
+        "2025-05-31": 0.73137,
+        "2025-06-30": 0.7169,
+        "2025-07-31": 0.74222
+      },
+      "train_clean_auc": 0.76438,
+      "gap": 0.04024,
+      "median_best_iter": 225,
+      "mean_best_iter": 229.0
+    },
+    "B1_plus_10_deltas": {
+      "clean_intra_auc": 0.72493,
+      "month_aucs": {
+        "2025-05-31": 0.73195,
+        "2025-06-30": 0.71791,
+        "2025-07-31": 0.74243
+      },
+      "train_clean_auc": 0.77338,
+      "gap": 0.04845,
+      "median_best_iter": 278,
+      "mean_best_iter": 289.2
+    }
+  },
+  "step2_top_candidates_5fold_train_base": {
+    "baseline_phase2": {
+      "params": {
+        "objective": "binary",
+        "metric": "auc",
+        "boosting_type": "gbdt",
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "max_depth": -1,
+        "min_child_samples": 100,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 1.0,
+        "reg_lambda": 5.0,
+        "n_jobs": -1,
+        "verbose": -1
+      },
+      "w_jul": 0.5,
+      "clean_intra_auc": 0.72503,
+      "month_aucs": {
+        "2025-05-31": 0.73194,
+        "2025-06-30": 0.71812,
+        "2025-07-31": 0.74239
+      },
+      "train_clean_auc": 0.77935,
+      "gap": 0.05431,
+      "median_best_iter": 315,
+      "mean_best_iter": 334.2
+    },
+    "optuna_top1_t13_lr025": {
+      "params": {
+        "objective": "binary",
+        "metric": "auc",
+        "boosting_type": "gbdt",
+        "learning_rate": 0.025,
+        "n_jobs": -1,
+        "verbose": -1,
+        "subsample_freq": 1,
+        "num_leaves": 33,
+        "max_depth": 6,
+        "min_child_samples": 239,
+        "subsample": 0.7179878176462011,
+        "colsample_bytree": 0.6692661518861196,
+        "reg_alpha": 1.7398525943079948,
+        "reg_lambda": 25.604108056885828,
+        "min_split_gain": 0.3773926507645035
+      },
+      "w_jul": 0.353,
+      "clean_intra_auc": 0.72578,
+      "month_aucs": {
+        "2025-05-31": 0.73241,
+        "2025-06-30": 0.71915,
+        "2025-07-31": 0.74275
+      },
+      "train_clean_auc": 0.77258,
+      "gap": 0.0468,
+      "median_best_iter": 746,
+      "mean_best_iter": 731.0
+    },
+    "optuna_top2_t18_lr025": {
+      "params": {
+        "objective": "binary",
+        "metric": "auc",
+        "boosting_type": "gbdt",
+        "learning_rate": 0.025,
+        "n_jobs": -1,
+        "verbose": -1,
+        "subsample_freq": 1,
+        "num_leaves": 44,
+        "max_depth": 7,
+        "min_child_samples": 163,
+        "subsample": 0.7092498892790627,
+        "colsample_bytree": 0.7014479455517085,
+        "reg_alpha": 2.927187461680032,
+        "reg_lambda": 25.022795760792683,
+        "min_split_gain": 0.32051957395739067
+      },
+      "w_jul": 0.3665,
+      "clean_intra_auc": 0.72545,
+      "month_aucs": {
+        "2025-05-31": 0.73185,
+        "2025-06-30": 0.71905,
+        "2025-07-31": 0.7426
+      },
+      "train_clean_auc": 0.77697,
+      "gap": 0.05152,
+      "median_best_iter": 577,
+      "mean_best_iter": 575.6
+    },
+    "optuna_top3_t15_lr025": {
+      "params": {
+        "objective": "binary",
+        "metric": "auc",
+        "boosting_type": "gbdt",
+        "learning_rate": 0.025,
+        "n_jobs": -1,
+        "verbose": -1,
+        "subsample_freq": 1,
+        "num_leaves": 41,
+        "max_depth": 6,
+        "min_child_samples": 269,
+        "subsample": 0.7708502648692754,
+        "colsample_bytree": 0.6091178909971653,
+        "reg_alpha": 3.1325441012811064,
+        "reg_lambda": 24.695701300606164,
+        "min_split_gain": 0.3303687130766121
+      },
+      "w_jul": 0.384,
+      "clean_intra_auc": 0.72555,
+      "month_aucs": {
+        "2025-05-31": 0.73197,
+        "2025-06-30": 0.71913,
+        "2025-07-31": 0.74308
+      },
+      "train_clean_auc": 0.77304,
+      "gap": 0.04748,
+      "median_best_iter": 661,
+      "mean_best_iter": 701.6
+    }
+  },
+  "step3_final_virgin_audit": {
+    "Baseline_Phase2": {
+      "w_jul": 0.5,
+      "gkf_4m_clean_mean_3seeds": 0.72511,
+      "gkf_4m_jun_mean_3seeds": 0.71871,
+      "gkf_4m_ago_mean_3seeds": 0.72448,
+      "gkf_4m_gap_3seeds": 0.0451,
+      "median_best_iter_5fold": 292,
+      "refit_trees": 321,
+      "oot_jun_fixed_auc": 0.71573,
+      "oot_ago_bag_all_auc": 0.72994,
+      "oot_ago_bag_disj_auc": 0.68861,
+      "oot_ago_refit_all_auc": 0.72981,
+      "oot_ago_refit_disj_auc": 0.68775,
+      "top20_gain": [
+        {
+          "feature": "MTOUSO_TARJETA_RCC",
+          "gain": 60826.48
+        },
+        {
+          "feature": "NROENT_DIR_CONSUMO_RCC_3M",
+          "gain": 27871.8
+        },
+        {
+          "feature": "PROM_INC_RCC_ULT60M",
+          "gain": 13808.25
+        },
+        {
+          "feature": "FREQ_DESEM_ANUAL",
+          "gain": 7686.85
+        },
+        {
+          "feature": "TARJETA_SOBRE_INGRESO",
+          "gain": 7465.0
+        },
+        {
+          "feature": "SALDO_VIG_SOBRE_INGRESO",
+          "gain": 6547.9
+        },
+        {
+          "feature": "INGRESO",
+          "gain": 5511.98
+        },
+        {
+          "feature": "NROENT_USO_TARJ_RCC",
+          "gain": 5226.48
+        },
+        {
+          "feature": "SOW_ENT",
+          "gain": 5179.62
+        },
+        {
+          "feature": "DIFF_SALDO_CONT_VS_RCC_ENT",
+          "gain": 4649.44
+        },
+        {
+          "feature": "d1_MTOUSO_TARJETA_RCC",
+          "gain": 4244.15
+        },
+        {
+          "feature": "TARJETA_SHARE_DEUDA",
+          "gain": 4175.37
+        },
+        {
+          "feature": "RATIOSALDO_RCC_3M",
+          "gain": 4143.53
+        },
+        {
+          "feature": "EDAD",
+          "gain": 3533.86
+        },
+        {
+          "feature": "CONSUMO3M_SHARE_DEUDA",
+          "gain": 3347.28
+        },
+        {
+          "feature": "NROENT_TOT_RCC",
+          "gain": 3274.36
+        },
+        {
+          "feature": "MESES_PENDIENTES_MAX",
+          "gain": 3240.22
+        },
+        {
+          "feature": "DEUDA_EXT_RCC",
+          "gain": 3100.88
+        },
+        {
+          "feature": "GAP_AVANCE_CUO_MONTO",
+          "gain": 2985.24
+        },
+        {
+          "feature": "SALCAP_TOT_RCC",
+          "gain": 2681.05
+        }
+      ]
+    },
+    "Tuned_optuna_top1_t13_lr025": {
+      "w_jul": 0.353,
+      "gkf_4m_clean_mean_3seeds": 0.72596,
+      "gkf_4m_jun_mean_3seeds": 0.71953,
+      "gkf_4m_ago_mean_3seeds": 0.72549,
+      "gkf_4m_gap_3seeds": 0.04084,
+      "median_best_iter_5fold": 680,
+      "refit_trees": 748,
+      "oot_jun_fixed_auc": 0.71576,
+      "oot_ago_bag_all_auc": 0.72858,
+      "oot_ago_bag_disj_auc": 0.68936,
+      "oot_ago_refit_all_auc": 0.72899,
+      "oot_ago_refit_disj_auc": 0.68954,
+      "top20_gain": [
+        {
+          "feature": "MTOUSO_TARJETA_RCC",
+          "gain": 82024.66
+        },
+        {
+          "feature": "NROENT_DIR_CONSUMO_RCC_3M",
+          "gain": 46573.4
+        },
+        {
+          "feature": "PROM_INC_RCC_ULT60M",
+          "gain": 22864.36
+        },
+        {
+          "feature": "TARJETA_SOBRE_INGRESO",
+          "gain": 19081.22
+        },
+        {
+          "feature": "TARJETA_SHARE_DEUDA",
+          "gain": 14804.38
+        },
+        {
+          "feature": "FREQ_DESEM_ANUAL",
+          "gain": 12708.88
+        },
+        {
+          "feature": "NROENT_USO_TARJ_RCC",
+          "gain": 11187.68
+        },
+        {
+          "feature": "SALDO_VIG_SOBRE_INGRESO",
+          "gain": 10158.73
+        },
+        {
+          "feature": "INGRESO",
+          "gain": 9132.65
+        },
+        {
+          "feature": "SOW_ENT",
+          "gain": 8479.37
+        },
+        {
+          "feature": "DIFF_SALDO_CONT_VS_RCC_ENT",
+          "gain": 7837.1
+        },
+        {
+          "feature": "RATIOSALDO_RCC_3M",
+          "gain": 7480.31
+        },
+        {
+          "feature": "d1_MTOUSO_TARJETA_RCC",
+          "gain": 6285.39
+        },
+        {
+          "feature": "EDAD",
+          "gain": 6180.21
+        },
+        {
+          "feature": "DEUDA_EXT_RCC",
+          "gain": 5643.75
+        },
+        {
+          "feature": "CONSUMO3M_SHARE_DEUDA",
+          "gain": 5499.17
+        },
+        {
+          "feature": "NROENT_TOT_RCC",
+          "gain": 5400.17
+        },
+        {
+          "feature": "GAP_AVANCE_CUO_MONTO",
+          "gain": 5317.6
+        },
+        {
+          "feature": "MESES_PENDIENTES_MAX",
+          "gain": 4936.9
+        },
+        {
+          "feature": "PLAZO_MIN_ORI_MESES",
+          "gain": 4751.32
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 3323.2
+}

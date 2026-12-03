@@ -1,0 +1,129 @@
+{
+  "schema_diff": {
+    "target_desc_dict": "TARGET = 1: el cliente desembolsa un crédito en el mes siguiente en el sistema financiero ",
+    "dict_var_count": 49,
+    "in_dict_not_in_train": [],
+    "in_train_not_in_dict": [
+      "ID_REGISTRO"
+    ],
+    "in_dict_not_in_test": [
+      "TARGET"
+    ],
+    "in_test_not_in_dict": [
+      "ID_REGISTRO"
+    ],
+    "sub_rows": 68248,
+    "sub_exact_id_order_match": true,
+    "raw_train_tokens": {
+      "ANTIGUEDAD_PRIMER_DESEM_ENT": {
+        "'NA'": 274
+      },
+      "INGRESO": {
+        "'NA'": 1547
+      },
+      "NIVEL_EDUCATIVO": {
+        "''": 3119
+      },
+      "TIPO_VIVIENDA": {
+        "''": 22
+      },
+      "PROM_INC_RCC_ULT60M": {
+        "'NA'": 281
+      }
+    },
+    "raw_test_tokens": {
+      "ANTIGUEDAD_PRIMER_DESEM_ENT": {
+        "'NA'": 37
+      },
+      "INGRESO": {
+        "'NA'": 354
+      },
+      "NIVEL_EDUCATIVO": {
+        "''": 838
+      },
+      "TIPO_VIVIENDA": {
+        "''": 6
+      },
+      "PROM_INC_RCC_ULT60M": {
+        "'NA'": 63
+      }
+    }
+  },
+  "split_summary": [
+    {
+      "split": "Train_Base",
+      "FECHA": "2025-05-31",
+      "rows": 67069,
+      "positives": 12177,
+      "target_rate": 0.1816
+    },
+    {
+      "split": "Train_Base",
+      "FECHA": "2025-06-30",
+      "rows": 68622,
+      "positives": 12497,
+      "target_rate": 0.1821
+    },
+    {
+      "split": "Train_Base",
+      "FECHA": "2025-07-31",
+      "rows": 68525,
+      "positives": 19460,
+      "target_rate": 0.284
+    },
+    {
+      "split": "Val_OOT",
+      "FECHA": "2025-08-31",
+      "rows": 68514,
+      "positives": 13267,
+      "target_rate": 0.1936
+    },
+    {
+      "split": "Test",
+      "FECHA": "2025-09-30",
+      "rows": 68248,
+      "positives": null,
+      "target_rate": null
+    }
+  ],
+  "panel_info": {
+    "per_month": {
+      "2025-05-31": {
+        "rows": 67069,
+        "key1_non_null": 66659,
+        "unique_key1_rows": 66395,
+        "collision_groups": 130
+      },
+      "2025-06-30": {
+        "rows": 68622,
+        "key1_non_null": 68226,
+        "unique_key1_rows": 67969,
+        "collision_groups": 127
+      },
+      "2025-07-31": {
+        "rows": 68525,
+        "key1_non_null": 68139,
+        "unique_key1_rows": 67871,
+        "collision_groups": 133
+      },
+      "2025-08-31": {
+        "rows": 68514,
+        "key1_non_null": 68154,
+        "unique_key1_rows": 67870,
+        "collision_groups": 140
+      },
+      "2025-09-30": {
+        "rows": 68248,
+        "key1_non_null": 67893,
+        "unique_key1_rows": 67611,
+        "collision_groups": 139
+      }
+    },
+    "overlap_train_base_in_val": 58200,
+    "val_total_unique_keys": 67870,
+    "overlap_train_base_in_test": 50357,
+    "overlap_val_in_test": 55985,
+    "overlap_any_train_in_test": 58192,
+    "test_total_unique_keys": 67611
+  }
+}

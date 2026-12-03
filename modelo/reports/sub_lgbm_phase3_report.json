@@ -1,0 +1,33 @@
+{
+  "submission_file": "C:\\Users\\Nathan Pedraza\\.gemini\\antigravity\\worktrees\\hipergalacticos_data_league\\analizar_archivos_proyecto\\modelo\\submissions\\sub_lgbm_phase3.csv",
+  "rows": 68248,
+  "exact_match_plantilla": true,
+  "oof_4m_clean_mean_auc": 0.72589,
+  "oof_month_aucs": {
+    "2025-05-31": 0.73276,
+    "2025-06-30": 0.7194,
+    "2025-07-31": 0.74451,
+    "2025-08-31": 0.7255
+  },
+  "median_best_iter_4m": 717,
+  "refit_trees_used": 789,
+  "seeds": [
+    42,
+    1024,
+    2026,
+    777,
+    999
+  ],
+  "w_jul": 0.353,
+  "test_prob_stats": {
+    "min": 0.010858,
+    "p10": 0.058686,
+    "p50": 0.170605,
+    "mean": 0.202081,
+    "p90": 0.392671,
+    "max": 0.847842,
+    "std": 0.134947
+  },
+  "ks_pred_sep_vs_oof_ago": 0.00556,
+  "elapsed_seconds": 393.8
+}

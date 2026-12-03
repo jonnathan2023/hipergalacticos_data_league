@@ -1,0 +1,5 @@
+# Ignorar artefactos binarios pesados regenerables (>100 MB en GitHub)
+modelo/processed/*.pkl
+__pycache__/
+*.pyc
+.pytest_cache/

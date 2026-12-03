@@ -1,0 +1,140 @@
+{
+  "isolation_forest_fitted_on_train_base_only": {
+    "iforest_global": {
+      "n_features": 42,
+      "thr_p99_train": 0.57227,
+      "thr_p995_train": 0.59158,
+      "pct_ge_p99_train": 1.0,
+      "pct_ge_p99_val": 1.067,
+      "pct_ge_p99_test": 1.097,
+      "pct_ge_p995_val": 0.531,
+      "pct_ge_p995_test": 0.526,
+      "train_target_outlier_p99": 0.3162,
+      "train_target_normal": 0.2151,
+      "val_target_outlier_p99": 0.3105,
+      "val_target_normal": 0.1924,
+      "median_profile_outlier_train": {
+        "INGRESO": 5847.0,
+        "SALCAP_TOT_RCC": 157918.15,
+        "SALDO_VIGENTE": 84741.33,
+        "MTOUSO_TARJETA_RCC": 0.0,
+        "MONTO_DESEMBOLSADO_ENT": 244800.0,
+        "PEOR_ATRASO_RCC": 0.0,
+        "EDAD": 46.0
+      },
+      "median_profile_normal_train": {
+        "INGRESO": 2549.0,
+        "SALCAP_TOT_RCC": 20115.83,
+        "SALDO_VIGENTE": 5997.14,
+        "MTOUSO_TARJETA_RCC": 0.0,
+        "MONTO_DESEMBOLSADO_ENT": 25100.0,
+        "PEOR_ATRASO_RCC": 0.0,
+        "EDAD": 39.0
+      }
+    },
+    "iforest_capacidad_fin": {
+      "n_features": 10,
+      "thr_p99_train": 0.64185,
+      "thr_p995_train": 0.66863,
+      "pct_ge_p99_train": 1.0,
+      "pct_ge_p99_val": 1.047,
+      "pct_ge_p99_test": 1.059,
+      "pct_ge_p995_val": 0.534,
+      "pct_ge_p995_test": 0.532,
+      "train_target_outlier_p99": 0.441,
+      "train_target_normal": 0.2138,
+      "val_target_outlier_p99": 0.3933,
+      "val_target_normal": 0.1915,
+      "median_profile_outlier_train": {
+        "INGRESO": 7390.31,
+        "SALCAP_TOT_RCC": 217000.0,
+        "SALDO_VIGENTE": 74274.62,
+        "MTOUSO_TARJETA_RCC": 6126.04,
+        "MONTO_DESEMBOLSADO_ENT": 241500.0,
+        "PEOR_ATRASO_RCC": 0.0,
+        "EDAD": 47.0
+      },
+      "median_profile_normal_train": {
+        "INGRESO": 2548.0,
+        "SALCAP_TOT_RCC": 20099.79,
+        "SALDO_VIGENTE": 5982.04,
+        "MTOUSO_TARJETA_RCC": 0.0,
+        "MONTO_DESEMBOLSADO_ENT": 25300.0,
+        "PEOR_ATRASO_RCC": 0.0,
+        "EDAD": 39.0
+      }
+    }
+  },
+  "consistency_and_leakage_audit": {
+    "structural_checks": {
+      "Train_Base": {
+        "meses_vig_gt_antig_primer_desem": 0,
+        "meses_activo_60m_gt_antig_primer_desem_plus_2": 191,
+        "tarj_cnt0_but_mto_gt0": 0,
+        "tarj_cnt_gt0_but_mto0": 0,
+        "mismatch_zero_6M": 0,
+        "mismatch_zero_12M": 0,
+        "mismatch_zero_24M": 0,
+        "sow_diff_gt_5pct_pts": 113616,
+        "sow_diff_median_pts": 6.3439,
+        "sow_gt_cmac_pct": 0,
+        "monto_gt_ticket_x_desem60m_pct": 35.59,
+        "tasa_actual_eq_0": 0,
+        "plazo_ori_eq_0": 1,
+        "ingreso_exact_round_1000_pct": 0.65
+      },
+      "Val_OOT": {
+        "meses_vig_gt_antig_primer_desem": 0,
+        "meses_activo_60m_gt_antig_primer_desem_plus_2": 67,
+        "tarj_cnt0_but_mto_gt0": 0,
+        "tarj_cnt_gt0_but_mto0": 0,
+        "mismatch_zero_6M": 0,
+        "mismatch_zero_12M": 0,
+        "mismatch_zero_24M": 0,
+        "sow_diff_gt_5pct_pts": 37649,
+        "sow_diff_median_pts": 6.2005,
+        "sow_gt_cmac_pct": 0,
+        "monto_gt_ticket_x_desem60m_pct": 34.94,
+        "tasa_actual_eq_0": 0,
+        "plazo_ori_eq_0": 0,
+        "ingreso_exact_round_1000_pct": 0.65
+      },
+      "Test": {
+        "meses_vig_gt_antig_primer_desem": 0,
+        "meses_activo_60m_gt_antig_primer_desem_plus_2": 69,
+        "tarj_cnt0_but_mto_gt0": 0,
+        "tarj_cnt_gt0_but_mto0": 0,
+        "mismatch_zero_6M": 0,
+        "mismatch_zero_12M": 0,
+        "mismatch_zero_24M": 0,
+        "sow_diff_gt_5pct_pts": 37492,
+        "sow_diff_median_pts": 6.1932,
+        "sow_gt_cmac_pct": 0,
+        "monto_gt_ticket_x_desem60m_pct": 34.67,
+        "tasa_actual_eq_0": 0,
+        "plazo_ori_eq_0": 0,
+        "ingreso_exact_round_1000_pct": 0.68
+      }
+    },
+    "id_registro_leak_check": {
+      "Train_Base": {
+        "target_rate_min_decile": 0.2108,
+        "target_rate_max_decile": 0.2209,
+        "corr": -0.00271
+      },
+      "Val_OOT": {
+        "target_rate_min_decile": 0.189,
+        "target_rate_max_decile": 0.1992,
+        "corr": -0.00151
+      }
+    },
+    "panel_key1_physical_sanity_jul_to_ago": {
+      "matched_jul_ago": 57730,
+      "edad_delta_in_0_or_1_pct": 99.995,
+      "edad_delta_negative_or_gt1_cnt": 3,
+      "meses_activo_delta_in_0_or_1_pct": 99.997,
+      "antig_desem_delta_0_to_2_pct": 100.0,
+      "same_estado_civil_pct": 99.997
+    }
+  }
+}
