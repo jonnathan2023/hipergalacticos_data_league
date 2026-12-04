@@ -27,12 +27,18 @@ Documentación completa del flujo de trabajo, auditorías anti-*data leakage*, d
     │   ├── preprocess.py                  # Fase 1: Limpieza, CLIENT_KEY, features causales y auditoría
     │   ├── baseline_cv.py                 # Fase 2: Doble CV, ablación por bloques y experimento de pesos
     │   ├── phase3_tune_lgbm.py            # Fase 3: Selección de deltas, Optuna (May-Jul) y Juez Virgen Ago
-    │   └── predict_lgbm_phase3.py         # Envío 1: OOF 4M + Full Refit 5 semillas y validación de entrega
+    │   ├── predict_lgbm_phase3.py         # Envío 1: OOF 4M + Full Refit 5 semillas y validación de entrega
+    │   ├── diagnose_lb_gap.py             # Diagnóstico post-envío (KS top 20 y B1 vs deltas)
+    │   ├── carta1_features_eval.py        # Prueba controlada: panel 3M, TE OOF y recencia
+    │   ├── phase4_train_diverse.py        # Fase 4: LightGBM ExtraTrees, XGBoost, SplineLogit y CatBoost
+    │   ├── phase4_train_mlp.py            # Fase 4: Red Neuronal Tabular (MLPClassifier 128-64)
+    │   └── phase4_ensemble.py             # Fase 4: Evaluación Nested CV y generación del ensamble final
     ├── processed/                         # Tablas preprocesadas (.pkl) y grupos de variables (.json)
     ├── models/                            # Configuración ganadora, OOF y predicciones guardadas (.npy/.json)
     ├── reports/                           # Reportes cuantitativos de cada fase (.csv / .json)
     └── submissions/
-        └── sub_lgbm_phase3.csv            # Primer envío validado listo para Kaggle
+        ├── sub_lgbm_phase3.csv            # Envío 1: LightGBM solo (Public LB: 0.723969)
+        └── sub_phase4_ensemble.csv        # Envío Final: Ensamble diverso de 6 arquitecturas
 ```
 
 ---
@@ -44,8 +50,10 @@ flowchart TD
     F0["Fase 0: EDA + Auditoría de Diccionario y Fugas<br/>(Train_Base May-Jul | Val_OOT Ago | Test Sep)"] --> F1["Fase 1: Preprocesamiento Causal<br/>(CLIENT_KEY sin colisiones + 55 features nuevas + Auditoría KS)"]
     F1 --> F2["Fase 2: Doble Validación + Ablación + Pesos<br/>(GroupKFold intra-mes + OOT Jun/Ago con LightGBM base)"]
     F2 --> F3["Fase 3: Tuning Acotado con Optuna sobre May-Jul<br/>(Early stopping May+Jun, Agosto guardado como Juez Virgen)"]
-    F3 --> S1["Envío 1 Verificado: LightGBM Full Refit 4M (5 semillas)<br/>sub_lgbm_phase3.csv"]
-    S1 -.-> F4["Siguiente (Fase 4): Modelos Diversos<br/>(CatBoost, XGBoost, No-Árbol) sobre los mismos 5 folds"]
+    F3 --> S1["Envío 1: LightGBM Full Refit 4M (5 semillas)<br/>sub_lgbm_phase3.csv (LB: 0.723969)"]
+    S1 --> C1["Carta 1: Auditoría de trayectoria 3M, TE OOF y Recencia<br/>(Descartadas por fuga en d2_* o nula ganancia)"]
+    C1 --> F4["Fase 4: 6 Arquitecturas Diversas + Ensamble Pesos Fijos<br/>(LGBM, LGB_ET, XGBoost, CatBoost, SplineLogit, MLP)"]
+    F4 --> S2["Envío Final Verificado: sub_phase4_ensemble.csv<br/>(4M clean CV: 0.72649 | Jun: 0.72001 | Ago: 0.72647)"]
 ```
 
 ### Principios Rectores Anti-*Data Leakage*
@@ -195,10 +203,65 @@ Script: `modelo/src/predict_lgbm_phase3.py` | Reporte: `modelo/reports/sub_lgbm_
 
 ---
 
-## 8. Reproducción y Próximos Pasos
+## 8. Diagnóstico Post-Envío 1 y Pruebas de Mejora (Carta 1)
+
+El envío `sub_lgbm_phase3.csv` (un único modelo `LightGBM`) obtuvo **`0.723969`** en el Public LB (30% de septiembre). Antes de entrenar otras familias, auditamos dos frentes sin tocar `prueba.csv`:
+
+1. **Verificación de drift y bloques (`modelo/src/diagnose_lb_gap.py`):**
+   - Todas las Top 20 variables mantienen `KS(Ago vs Sep)` entre `0.0011` y `0.0120`.
+   - En `4M GKF` con hiperparámetros tuneados: `B1_puro (89 cols)` obtuvo `0.72539` (`Ago = 0.72434`), `B1_7d_stable (96 cols)` obtuvo `0.72568` (`Ago = 0.72512`) y **`B1_10d (99 cols)`** mantuvo **`0.72589`** (`Ago = 0.72550`), confirmando que los 10 deltas suman señal real.
+2. **Evaluación controlada de nuevas familias de features (`modelo/src/carta1_features_eval.py`, `lr = 0.04`):**
+
+| Experimento | Cols | `GKF_clean` | `Junio` | `Agosto` | `OOT Ago` (`Disj`) | Decisión |
+|---|---:|---:|---:|---:|---:|---|
+| **`C0_ref_99cols` (base actual)** | **99** | **0.72555** | 0.71909 | **0.72536** | **0.72799** (`0.68765`) | **Conservada** |
+| `C1_plus_panel3m` (trayectoria 2–3M) | 120 | 0.72584 | 0.71986 | 0.72517 | **0.71942** (`0.68743`) | **Descartada:** `d2_*` es nulo en May–Jun y delata a Julio en `OOT Ago` (`-0.00857`). |
+| `C2_plus_TE_OOF` (nested `GroupKFold`) | 104 | 0.72554 | 0.71946 | 0.72503 | 0.72814 (`0.68745`) | **Descartada:** empate plano, no aporta sobre LightGBM nativo. |
+| `C3_plus_panel3m_and_TE` | 125 | 0.72533 | 0.71924 | 0.72452 | 0.71924 (`0.68932`) | **Descartada.** |
+| `C4_ref_recency_ago` (`May=0.8`, `Ago=1.3`) | 99 | 0.72512 | 0.71870 | 0.72502 | 0.72780 (`0.68757`) | **Descartada:** redujo ambas métricas limpias. |
+
+*(También se descartó usar `lag_TARGET` para evitar cualquier riesgo de cambio de régimen entre meses.)*
+
+---
+
+## 9. Fase 4 — Modelos Diversos y Ensamble Final (`sub_phase4_ensemble.csv`)
+
+Scripts: `modelo/src/phase4_train_diverse.py`, `modelo/src/phase4_train_mlp.py`, `modelo/src/phase4_ensemble.py` | Reporte: `modelo/reports/phase4_ensemble_report.json`.
+
+Sobre **exactamente los mismos 5 folds (`StratifiedGroupKFold` por `CLIENT_KEY`)** y manteniendo `w_jul = 0.353`, parada temprana limpia solo sobre `May/Jun/Ago` y `Full Refit` 100% multi-semilla para `Test` (ajustando cualquier escalador/cuantil exclusivamente dentro de cada `train_fold`):
+
+### 9.1 Desempeño Individual y Diversidad (Correlación de Rangos vs `LightGBM`)
+| Modelo | Familia / Arquitectura | `clean_mean` (4M) | `Junio` | `Agosto` | Corr. vs `lgbm_phase3` |
+|---|---|---:|---:|---:|---:|
+| **`lgbm_phase3`** | LightGBM GBDT (`depth=6, leaves=33`, 5 seeds) | `0.72589` | `0.71940` | `0.72550` | `1.0000` |
+| **`xgb`** | XGBoost `hist` (`depth=5`, 3 seeds) | `0.72584` | `0.71916` | **`0.72595`** | `0.9946` |
+| **`lgb_et`** | LightGBM `extra_trees=True` (`depth=7`, 3 seeds) | `0.72557` | `0.71929` | **`0.72559`** | `0.9892` |
+| **`catboost`** | CatBoost simétrico (`depth=6`, 2 seeds) | `0.72478` | `0.71814` | `0.72502` | `0.9873` |
+| **`spline_logit`** | Quantile + Splines + Regresión Logística | `0.72170` | `0.71566` | `0.72151` | `0.9652` |
+| **`mlp`** | Red Neuronal Tabular (`128-64`, `alpha=0.05`, 3 seeds) | `0.71569` | `0.70942` | `0.71437` | **`0.9355`** |
+
+### 9.2 Comparación de Ensambles (`Nested CV` vs Pesos Fijos Simétricos)
+| Ensamble | `clean_mean` | `Mayo` | `Junio` | `Agosto` | Notas |
+|---|---:|---:|---:|---:|---|
+| `lgbm_phase3` solo | `0.72589` | `0.73276` | `0.71940` | `0.72550` | Referencia Envío 1 |
+| `Eq_Rank_Trees` (25% × 4 árboles) | `0.72640` | `0.73291` | `0.71987` | `0.72643` | Sin pesos aprendidos |
+| `Eq_Logit_Trees` (25% × 4 árboles) | `0.72641` | `0.73292` | `0.71987` | `0.72643` | Sin pesos aprendidos |
+| `Fixed_95Trees_05Spline_Logit` | `0.72645` | `0.73295` | `0.71994` | **`0.72647`** | 5 modelos, pesos fijos |
+| `Nested_Reg_Rank_All` (6 modelos) | `0.72646` | `0.73294` | `0.72001` | `0.72642` | Pesos Nested CV |
+| `Nested_Reg_Logit_All` (6 modelos) | `0.72649` | `0.73298` | **`0.72007`** | `0.72642` | Pesos Nested CV |
+| **`Fixed_90Trees_05MLP_05Spline_Logit`** | **`0.72649`** | **`0.73300`** | **`0.72001`** | **`0.72647`** | **Elegido: pesos fijos (`0.225` × 4 árboles + `0.05` `mlp` + `0.05` `spline`), cero sobreajuste de pesos** |
+
+### 9.3 Validación del Entregable Final (`modelo/submissions/sub_phase4_ensemble.csv`)
+- **Integridad:** `68,248` filas exactas, orden e `ID_REGISTRO` idénticos a `data/plantilla_envio.csv`, `0` NaNs, `0` infinitos.
+- **Estadísticos en `Test (Sep)`:** `min = 0.014794`, `p50 = 0.170222`, `mean = 0.201577`, `max = 0.870184`, `std = 0.133621`.
+- **Consistencia (`KS` vs `sub_lgbm_phase3.csv`):** `0.00690`.
+
+---
+
+## 10. Reproducción Completa
 
 ### Requisitos e Instalación
-- Python 3.12 con `pandas==2.3.0`, `numpy==2.3.1`, `scipy==1.18.1`, `scikit-learn==1.9.1`, `lightgbm==4.7.0`, `optuna==5.1.0`.
+- Python 3.12 con `pandas==2.3.0`, `numpy==2.3.1`, `scipy==1.18.1`, `scikit-learn==1.9.1`, `lightgbm==4.7.0`, `optuna==5.1.0`, `xgboost==3.4.1`, `catboost==1.2.10`.
 
 ### Ejecución Completa en Orden
 ```powershell
@@ -209,9 +272,7 @@ python "modelo/src/preprocess.py"
 python -u "modelo/src/baseline_cv.py"
 python -u "modelo/src/phase3_tune_lgbm.py"
 python -u "modelo/src/predict_lgbm_phase3.py"
+python -u "modelo/src/phase4_train_diverse.py" --models lgb_et xgb spline_logit catboost
+python -u "modelo/src/phase4_train_mlp.py"
+python -u "modelo/src/phase4_ensemble.py"
 ```
-
-### Siguiente Etapa Planificada (Fase 4)
-Tras validar la marca de `sub_lgbm_phase3.csv` en Kaggle:
-1. Evaluar familias diversas sobre exactamente los mismos 5 folds de `StratifiedGroupKFold` (`May–Ago`) y el mismo Juez Virgen: **`CatBoost`**, **`XGBoost`** y un modelo **no basado en árboles** (Regresión Logística con splines o MLP tabular con transformaciones ajustadas por fold).
-2. Combinar solo los modelos que aporten diversidad real mediante *Rank Averaging* o blending regularizado en escala `logit`.

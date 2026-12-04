@@ -1,0 +1,250 @@
+{
+  "individual_models": {
+    "lgbm_phase3": {
+      "clean_mean": 0.72589,
+      "month_aucs": {
+        "2025-05-31": 0.73276,
+        "2025-06-30": 0.7194,
+        "2025-07-31": 0.74451,
+        "2025-08-31": 0.7255
+      }
+    },
+    "lgb_et": {
+      "clean_mean": 0.72557,
+      "month_aucs": {
+        "2025-05-31": 0.73183,
+        "2025-06-30": 0.71929,
+        "2025-07-31": 0.74403,
+        "2025-08-31": 0.72559
+      }
+    },
+    "xgb": {
+      "clean_mean": 0.72584,
+      "month_aucs": {
+        "2025-05-31": 0.73242,
+        "2025-06-30": 0.71916,
+        "2025-07-31": 0.74467,
+        "2025-08-31": 0.72595
+      }
+    },
+    "catboost": {
+      "clean_mean": 0.72478,
+      "month_aucs": {
+        "2025-05-31": 0.73119,
+        "2025-06-30": 0.71814,
+        "2025-07-31": 0.74415,
+        "2025-08-31": 0.72502
+      }
+    },
+    "spline_logit": {
+      "clean_mean": 0.7217,
+      "month_aucs": {
+        "2025-05-31": 0.72792,
+        "2025-06-30": 0.71566,
+        "2025-07-31": 0.74083,
+        "2025-08-31": 0.72151
+      }
+    },
+    "mlp": {
+      "clean_mean": 0.71569,
+      "month_aucs": {
+        "2025-05-31": 0.72329,
+        "2025-06-30": 0.70942,
+        "2025-07-31": 0.73438,
+        "2025-08-31": 0.71437
+      }
+    }
+  },
+  "rank_correlations": {
+    "lgbm_phase3": {
+      "lgbm_phase3": 1.0,
+      "lgb_et": 0.9892,
+      "xgb": 0.9946,
+      "catboost": 0.9873,
+      "spline_logit": 0.9652,
+      "mlp": 0.9355
+    },
+    "lgb_et": {
+      "lgbm_phase3": 0.9892,
+      "lgb_et": 1.0,
+      "xgb": 0.9891,
+      "catboost": 0.987,
+      "spline_logit": 0.9699,
+      "mlp": 0.9441
+    },
+    "xgb": {
+      "lgbm_phase3": 0.9946,
+      "lgb_et": 0.9891,
+      "xgb": 1.0,
+      "catboost": 0.9875,
+      "spline_logit": 0.9671,
+      "mlp": 0.9357
+    },
+    "catboost": {
+      "lgbm_phase3": 0.9873,
+      "lgb_et": 0.987,
+      "xgb": 0.9875,
+      "catboost": 1.0,
+      "spline_logit": 0.9687,
+      "mlp": 0.9398
+    },
+    "spline_logit": {
+      "lgbm_phase3": 0.9652,
+      "lgb_et": 0.9699,
+      "xgb": 0.9671,
+      "catboost": 0.9687,
+      "spline_logit": 1.0,
+      "mlp": 0.9267
+    },
+    "mlp": {
+      "lgbm_phase3": 0.9355,
+      "lgb_et": 0.9441,
+      "xgb": 0.9357,
+      "catboost": 0.9398,
+      "spline_logit": 0.9267,
+      "mlp": 1.0
+    }
+  },
+  "ensembles": {
+    "Eq_Rank_Trees": {
+      "clean_mean": 0.7264,
+      "month_aucs": {
+        "2025-05-31": 0.73291,
+        "2025-06-30": 0.71987,
+        "2025-07-31": 0.74532,
+        "2025-08-31": 0.72643
+      },
+      "weights": {
+        "lgbm_phase3": 0.25,
+        "lgb_et": 0.25,
+        "xgb": 0.25,
+        "catboost": 0.25
+      }
+    },
+    "Eq_Logit_Trees": {
+      "clean_mean": 0.72641,
+      "month_aucs": {
+        "2025-05-31": 0.73292,
+        "2025-06-30": 0.71987,
+        "2025-07-31": 0.74532,
+        "2025-08-31": 0.72643
+      },
+      "weights": {
+        "lgbm_phase3": 0.25,
+        "lgb_et": 0.25,
+        "xgb": 0.25,
+        "catboost": 0.25
+      }
+    },
+    "Fixed_95Trees_05Spline_Logit": {
+      "clean_mean": 0.72645,
+      "month_aucs": {
+        "2025-05-31": 0.73295,
+        "2025-06-30": 0.71994,
+        "2025-07-31": 0.74542,
+        "2025-08-31": 0.72647
+      },
+      "weights": {
+        "lgbm_phase3": 0.2375,
+        "lgb_et": 0.2375,
+        "xgb": 0.2375,
+        "catboost": 0.2375,
+        "spline_logit": 0.05,
+        "mlp": 0.0
+      }
+    },
+    "Fixed_90Trees_05MLP_05Spline_Logit": {
+      "clean_mean": 0.72649,
+      "month_aucs": {
+        "2025-05-31": 0.733,
+        "2025-06-30": 0.72001,
+        "2025-07-31": 0.74552,
+        "2025-08-31": 0.72647
+      },
+      "weights": {
+        "lgbm_phase3": 0.225,
+        "lgb_et": 0.225,
+        "xgb": 0.225,
+        "catboost": 0.225,
+        "spline_logit": 0.05,
+        "mlp": 0.05
+      }
+    },
+    "Fixed_88Trees_08MLP_04Spline_Logit": {
+      "clean_mean": 0.72648,
+      "month_aucs": {
+        "2025-05-31": 0.733,
+        "2025-06-30": 0.72001,
+        "2025-07-31": 0.74554,
+        "2025-08-31": 0.72642
+      },
+      "weights": {
+        "lgbm_phase3": 0.22,
+        "lgb_et": 0.22,
+        "xgb": 0.22,
+        "catboost": 0.22,
+        "spline_logit": 0.04,
+        "mlp": 0.08
+      }
+    },
+    "Nested_Reg_Rank_All": {
+      "clean_mean": 0.72646,
+      "month_aucs": {
+        "2025-05-31": 0.73294,
+        "2025-06-30": 0.72001,
+        "2025-07-31": 0.74557,
+        "2025-08-31": 0.72642
+      },
+      "weights": {
+        "lgbm_phase3": 0.2128,
+        "lgb_et": 0.2073,
+        "xgb": 0.1826,
+        "catboost": 0.169,
+        "spline_logit": 0.1604,
+        "mlp": 0.0679
+      }
+    },
+    "Nested_Reg_Logit_All": {
+      "clean_mean": 0.72649,
+      "month_aucs": {
+        "2025-05-31": 0.73298,
+        "2025-06-30": 0.72007,
+        "2025-07-31": 0.7456,
+        "2025-08-31": 0.72642
+      },
+      "weights": {
+        "lgbm_phase3": 0.2299,
+        "lgb_et": 0.2034,
+        "xgb": 0.1982,
+        "catboost": 0.1546,
+        "spline_logit": 0.1484,
+        "mlp": 0.0656
+      }
+    },
+    "Nested_Reg_Logit_Trees": {
+      "clean_mean": 0.72641,
+      "month_aucs": {
+        "2025-05-31": 0.73292,
+        "2025-06-30": 0.71987,
+        "2025-07-31": 0.74532,
+        "2025-08-31": 0.72643
+      },
+      "weights": {
+        "lgbm_phase3": 0.25,
+        "lgb_et": 0.25,
+        "xgb": 0.2501,
+        "catboost": 0.2499
+      }
+    }
+  },
+  "best_ensemble": "Fixed_90Trees_05MLP_05Spline_Logit",
+  "submission_file": "C:\\Users\\Nathan Pedraza\\.gemini\\antigravity\\worktrees\\hipergalacticos_data_league\\analizar_archivos_proyecto\\modelo\\submissions\\sub_phase4_ensemble.csv",
+  "test_stats": {
+    "min": 0.014794,
+    "p50": 0.170222,
+    "mean": 0.201577,
+    "max": 0.870184,
+    "std": 0.133621
+  },
+  "ks_vs_lgbm_phase3_test": 0.0069
+}
