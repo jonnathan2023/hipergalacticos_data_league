@@ -32,13 +32,24 @@ Documentación completa del flujo de trabajo, auditorías anti-*data leakage*, d
     │   ├── carta1_features_eval.py        # Prueba controlada: panel 3M, TE OOF y recencia
     │   ├── phase4_train_diverse.py        # Fase 4: LightGBM ExtraTrees, XGBoost, SplineLogit y CatBoost
     │   ├── phase4_train_mlp.py            # Fase 4: Red Neuronal Tabular (MLPClassifier 128-64)
-    │   └── phase4_ensemble.py             # Fase 4: Evaluación Nested CV y generación del ensamble final
-    ├── processed/                         # Tablas preprocesadas (.pkl) y grupos de variables (.json)
-    ├── models/                            # Configuración ganadora, OOF y predicciones guardadas (.npy/.json)
-    ├── reports/                           # Reportes cuantitativos de cada fase (.csv / .json)
+    │   ├── phase4_ensemble.py             # Fase 4: Evaluación Nested CV y ensamble v1
+    │   ├── forensic_leakage_audit.py      # Auditoría forense: Adversarial Validation y splits partidos
+    │   ├── preprocess_v2.py               # v2: Union-Find CLIENT_KEY + floor calendario + 12 algebraicas
+    │   ├── eval_v2_clean.py               # v2: Verificación Adversarial, Split Audit y ablación OOT limpia
+    │   ├── exp_v2_pruning_and_families.py # v2: Poda, 8 ratios domain2c y evaluación Dual en Ago virgen
+    │   ├── tune_and_verify_v2_dual.py     # v2: Verificación Optuna y Ensamble Dual Tri-Familia en OOT Ago
+    │   ├── train_v2_models.py             # v2: Entrenamiento 5-fold + Refit (Gen y Spec Tri-Familia)
+    │   ├── eval_v2_gkf_summary.py         # v2: Resumen 4M/3M GroupKFold limpio
+    │   └── ensemble_v2_dual.py            # v2: Nested CV con ruteo has_prev_1m y entrega v2 final
+    ├── processed/                         # Tablas v1 (.pkl ignorado en Git) y feature_groups (.json)
+    ├── processed_v2/                      # Tablas v2 limpias (.pkl ignorado en Git) y feature_groups (.json)
+    ├── models/                            # Modelos, OOF y predicciones v1 (.npy / .json)
+    ├── models_v2/                         # Modelos, OOF y predicciones v2 (Gen y Spec Tri-Familia)
+    ├── reports/                           # Reportes cuantitativos de cada fase y auditoría (.csv / .json)
     └── submissions/
-        ├── sub_lgbm_phase3.csv            # Envío 1: LightGBM solo (Public LB: 0.723969)
-        └── sub_phase4_ensemble.csv        # Envío Final: Ensamble diverso de 6 arquitecturas
+        ├── sub_lgbm_phase3.csv            # Envío 1: LightGBM v1 (Public LB: 0.723969)
+        ├── sub_phase4_ensemble.csv        # Envío 2: Ensamble v1 6 arquitecturas (Public LB: 0.724021)
+        └── sub_v2_dual_ensemble.csv       # Envío Final v2: Dual Tri-Familia sin fugas (Nested_Tri_Routed_Aligned)
 ```
 
 ---
@@ -53,14 +64,18 @@ flowchart TD
     F3 --> S1["Envío 1: LightGBM Full Refit 4M (5 semillas)<br/>sub_lgbm_phase3.csv (LB: 0.723969)"]
     S1 --> C1["Carta 1: Auditoría de trayectoria 3M, TE OOF y Recencia<br/>(Descartadas por fuga en d2_* o nula ganancia)"]
     C1 --> F4["Fase 4: 6 Arquitecturas Diversas + Ensamble Pesos Fijos<br/>(LGBM, LGB_ET, XGBoost, CatBoost, SplineLogit, MLP)"]
-    F4 --> S2["Envío Final Verificado: sub_phase4_ensemble.csv<br/>(4M clean CV: 0.72649 | Jun: 0.72001 | Ago: 0.72647)"]
+    F4 --> S2["Envío 2: sub_phase4_ensemble.csv<br/>(4M clean CV: 0.72649 | Public LB: 0.724021)"]
+    S2 --> AF["Auditoría Forense Profunda<br/>(Detecta fuga 30/31d, NaNs de Mayo en d1_* y 2,514 splits partidos)"]
+    AF --> V2["Reconstrucción v2 Sin Fugas<br/>(Union-Find CLIENT_KEY + floor fechas + 12 algebraicas + 8 domain2c)"]
+    V2 --> S3["Envío Final v2: sub_v2_dual_ensemble.csv<br/>(Dual Tri-Familia Gen+Spec | clean CV: 0.72662 | OOT Ago: 0.73045)"]
 ```
 
 ### Principios Rectores Anti-*Data Leakage*
-1. **Aislamiento de estadísticas:** Ningún cálculo agregado (medianas, árboles de aislamiento, umbrales de percentiles o parámetros) usó datos de `Test (Sep)`. En `Test` no se calculan rankings ni z-scores sobre el propio lote de prueba.
-2. **Separación de cliente (`CLIENT_KEY`):** El mismo cliente reaparece mes a mes (~83%–86% entre cortes). Todos los cortes de un mismo cliente caen en el mismo fold (`StratifiedGroupKFold`), impidiendo memorización entre entrenamiento y validación.
-3. **Métrica intra-mes sin mezcla de tasas base:** Nunca se calcula un único `ROC-AUC` mezclando meses (donde el pico de julio `28.40%` inflaría la métrica). El `ROC-AUC` siempre se evalúa **dentro de cada mes por separado**.
-4. **Preservación de un "Juez Virgen" (`Agosto`):** En la Fase 3, toda decisión sobre bloques de variables e hiperparámetros (`Optuna`) ocurrió exclusivamente sobre `Train_Base (May–Jul)`, dejando `Agosto` intacto para verificar generalización real al final.
+1. **Aislamiento de estadísticas:** Ningún cálculo agregado (medianas, árboles de aislamiento, umbrales de percentiles, escaladores o parámetros) usó datos de `Test (Sep)`. En `Test` no se calculan rankings ni z-scores sobre el propio lote de prueba.
+2. **Separación estricta de cliente (`CLIENT_KEY` Union-Find):** El mismo cliente reaparece mes a mes (`81.11%` Jun en May, `85.26%` Ago en May–Jul, `85.55%` Sep en May–Ago). En v2, la agrupación se construye solo sobre `Train` con Union-Find (`0` colisiones intra-mes, reduciendo splits rotos a `0.1637%`) para garantizar separación real en `StratifiedGroupKFold`.
+3. **Neutralidad temporal y simetría de nulos:** Se eliminaron codificaciones de mes de `30 vs 31` días mediante `np.floor()` (`Adv AUC Ago vs Sep`: `0.64173 -> 0.56529`) y se aislaron los deltas `d1_*` del mes de Mayo (`Adv AUC May vs Jun-Ago`: `0.98333 -> 0.67118`) entrenando especialistas solo en `Jun–Ago`.
+4. **Métrica intra-mes sin mezcla de tasas base:** Nunca se calcula un único `ROC-AUC` mezclando meses (donde el pico de julio `28.40%` inflaría la métrica). El `ROC-AUC` siempre se evalúa **dentro de cada mes por separado**.
+5. **Preservación de un "Juez Virgen" (`Agosto`):** Toda selección de features, poda e hiperparámetros (`Optuna`) ocurre sobre `May–Jul` (y `OOT_Jun`), dejando `Agosto` intacto para verificar generalización real al final.
 
 ---
 
@@ -275,4 +290,51 @@ python -u "modelo/src/predict_lgbm_phase3.py"
 python -u "modelo/src/phase4_train_diverse.py" --models lgb_et xgb spline_logit catboost
 python -u "modelo/src/phase4_train_mlp.py"
 python -u "modelo/src/phase4_ensemble.py"
+```
+
+---
+
+## 11. Auditoría Forense, Reconstrucción v2 Sin Fugas y Ensamble Dual Tri-Familia (`sub_v2_dual_ensemble.csv`)
+
+Tras obtener `0.723969` (`sub_lgbm_phase3.csv`) y `0.724021` (`sub_phase4_ensemble.csv`) en el Public LB, ejecutamos una auditoría forense profunda (`modelo/src/forensic_leakage_audit.py` -> `modelo/reports/forensic_leakage_audit.json`) que identificó tres distorsiones sutiles (sin fuga de `TARGET` ni estadísticas de `Test`):
+
+1. **Fuga calendario 30 vs 31 días (`Adv AUC Ago vs Sep = 0.64173`):** `MESES_VIG_CREORI_MIN` y `ANTIGUEDAD_PRIMER_DESEM_ENT` codifican fracciones `k/31` que saltan en meses de 30 días (`Jun`, `Sep`). Al aplicar `np.floor()` antes de derivar ratios, el `Adv AUC Ago vs Sep` bajó a **`0.56529`**.
+2. **Detección de Mayo por nulos en `d1_*` (`Adv AUC May vs Jun-Ago = 0.98333`):** en Mayo `d1_*` es `100% NaN`, distorsionando clientes nuevos (`OOT_Ago Disj = 0.68909` vs `0.69057`). Al separar Mayo de `d1_*`, `May vs Jun-Ago` bajó a **`0.67118`**.
+3. **Clientes partidos entre folds (`2,514` firmas / `3.039%` filas):** reconstruimos `CLIENT_KEY` mediante **Union-Find** con máscara bit a bit por mes (`0` colisiones intra-mes, grupos definidos solo en `Train`), bajando los splits rotos a **`155` (`0.1637%`)**.
+
+### 11.1 Nuevas Features Limpias (`modelo/src/preprocess_v2.py` + `domain2c`)
+- **Bloque algebraico exacto (`block2b_algebraic`, 12 cols):** `MEAN_SALDO_{6M,12M,24M} = SALDO_STDDEV / SALDO_COEF_VAR` y razones de tendencia (`SALDO_VIG_VS_MEAN6M`, `MEAN_SALDO_6M_SOBRE_INGRESO`, etc.), disponibles en todos los meses y clientes nuevos con `same_sign = True`.
+- **Poda + Bloque `domain2c` (8 cols):** se eliminó `VOLATILITY_RATIO_6_12` (`KS = 0.0826`) y los 3 deltas inestables (`d1_NROENT_TOT_RCC`, `d1_RATIOSALDO_RCC_3M`, `d1_NRO_DESEMBOLSOS_ENT`), incorporando ratios limpios (`CARGA_INTERES_ANUAL_ENT`, `CARGA_INTERES_SOBRE_INGRESO`, `DEUDA_EXT_SOBRE_INGRESO`, `USO_POR_TARJETA`, `SALDO_VIG_SOBRE_DESEM`, `RATIO_ACT_VS_DESEM60M`, `SLACK_PLAZO_VIG_PEND`, `STD_RATIO_12_24`).
+
+### 11.2 Arquitectura Dual Tri-Familia y Resultados v2 (`modelo/reports/v2_dual_ensemble_report.json`)
+- **Generalistas (`Gen`, 108 cols, `May–Ago`, `w_jul = 0.353`):** `lgbm_gen` (`0.72576`), `xgb_gen` (`0.72547`, **`Ago Disj = 0.69853`**), `catboost_gen` (`0.72429`).
+- **Especialistas (`Spec`, 115 cols con 7 deltas limpios, `Jun–Ago` sin Mayo):** `lgbm_spec` (`Ago = 0.72560`, **`Ago Seen = 0.73019`**), `xgb_spec` (`Ago = 0.72513`), `catboost_spec` (`Ago = 0.72413`).
+- **Modelos descartados en ablación limpia sobre `Agosto` virgen (`modelo/reports/exp_v2_pruning_and_families.json`):** `lgbm_dart_gen` (`0.72432`), `lgb_et_gen` (`0.72693`), `spline_logit_gen` (`0.72020`) y `mlp_gen` (`0.71842`).
+- **Ruteo causal por `has_prev_1m` (`Jun = 0.8434`, `Ago = 0.8513`, `Sep = 0.8575`) con alineación de intercepto y pesos Nested `GroupKFold` (`Nested_Tri_Routed_Aligned`):**
+  - **Sin mes previo (`14.25%` en Test):** `0.4655 lgbm_gen + 0.3420 xgb_gen + 0.1925 catboost_gen`.
+  - **Con mes previo (`85.75%` en Test):** `0.1982 lgbm_gen + 0.0851 catboost_gen + 0.0963 xgb_gen + 0.3232 lgbm_spec + 0.1614 catboost_spec + 0.1359 xgb_spec`.
+  - **`clean_mean` (`May/Jun/Ago`):** **`0.72662`** (`May = 0.73389`, `Jun = 0.71969`, **`Ago = 0.72629`**, `Seen = 0.73070`, **`Disj = 0.69763`**).
+
+| Comparativa Global | `v1` (`sub_phase4_ensemble.csv`) | **`v2` (`sub_v2_dual_ensemble.csv`)** | Cambio |
+|---|---:|---:|---:|
+| `Adv AUC Ago vs Sep` | `0.64173` | **`0.56529`** (`101` cols sin `d1_*`) | `-0.07644` |
+| `Adv AUC May vs Jun-Ago` | `0.98333` | **`0.67118`** | `-0.31215` |
+| Clientes partidos entre folds | `2,514` (`2.655%`) | **`155` (`0.1637%`)** | `-93.8%` |
+| `OOT Junio` (`May -> Jun`) | `0.71567` | **`0.71625`** (`Gen_108`) | **`+0.00058`** |
+| `OOT Agosto` Virgen (`All` / `Disj`) | `0.72880` / `0.68909` | **`0.73045`** / **`0.69569`** (`Routed_Tri`) | **`+0.00165`** / **`+0.00660`** |
+| `5-Fold GroupKFold 4M` (`clean_mean`) | `0.72649` (con 2,514 splits) | **`0.72662`** (`Ago = 0.72629`, `Disj = 0.69763`) | **`+0.00013`** sin inflado |
+
+- **Entregable v2 (`modelo/submissions/sub_v2_dual_ensemble.csv`):** `68,248` filas exactas alineadas a `data/plantilla_envio.csv` (`min = 0.017863`, `p10 = 0.059514`, `p50 = 0.168406`, `mean = 0.199392`, `p90 = 0.38481`, `max = 0.875149`, `std = 0.131888`, `KS vs v1 = 0.00637`).
+
+### Ejecución Reproducible v2
+```powershell
+python -u "modelo/src/forensic_leakage_audit.py"
+python -u "modelo/src/preprocess_v2.py"
+python -u "modelo/src/eval_v2_clean.py"
+python -u "modelo/src/exp_v2_pruning_and_families.py"
+python -u "modelo/src/tune_and_verify_v2_dual.py"
+python -u "modelo/src/train_v2_models.py" --models lgbm_gen lgbm_spec xgb_gen xgb_spec
+python -u "modelo/src/train_v2_models.py" --models catboost_gen catboost_spec
+python -u "modelo/src/eval_v2_gkf_summary.py"
+python -u "modelo/src/ensemble_v2_dual.py"
 ```

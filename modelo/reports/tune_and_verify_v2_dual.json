@@ -1,0 +1,111 @@
+{
+  "optuna_best_trial": {
+    "value": 0.72467,
+    "params": {
+      "num_leaves": 37,
+      "max_depth": 5,
+      "min_child_samples": 372,
+      "subsample": 0.7866775698358199,
+      "colsample_bytree": 0.511001970323424,
+      "reg_alpha": 22.66841437863108,
+      "reg_lambda": 27.45583744222535,
+      "min_split_gain": 0.42579957662567564,
+      "w_jul": 0.5216033846154653
+    },
+    "med_iter": 603
+  },
+  "winning_lgbm_gen": "lgbm_base_gen",
+  "winning_w_jul": 0.353,
+  "winning_lgbm_params": {
+    "objective": "binary",
+    "metric": "auc",
+    "boosting_type": "gbdt",
+    "learning_rate": 0.025,
+    "n_jobs": -1,
+    "verbose": -1,
+    "subsample_freq": 1,
+    "num_leaves": 33,
+    "max_depth": 6,
+    "min_child_samples": 239,
+    "subsample": 0.7179878176462011,
+    "colsample_bytree": 0.6692661518861196,
+    "reg_alpha": 1.7398525943079948,
+    "reg_lambda": 25.604108056885828,
+    "min_split_gain": 0.3773926507645035
+  },
+  "individual_ago": {
+    "lgbm_base_gen": {
+      "all": 0.72918,
+      "seen": 0.73433,
+      "disj": 0.69558
+    },
+    "lgbm_tuned_gen": {
+      "all": 0.72896,
+      "seen": 0.73394,
+      "disj": 0.6964
+    },
+    "lgbm_shallow_gen": {
+      "all": 0.7265,
+      "seen": 0.73133,
+      "disj": 0.69496
+    },
+    "lgbm_spec": {
+      "all": 0.72978,
+      "seen": 0.73551,
+      "disj": 0.69228
+    },
+    "xgb_gen": {
+      "all": 0.72791,
+      "seen": 0.73281,
+      "disj": 0.69594
+    },
+    "xgb_spec": {
+      "all": 0.72838,
+      "seen": 0.73379,
+      "disj": 0.69308
+    },
+    "catboost_gen": {
+      "all": 0.72892,
+      "seen": 0.73433,
+      "disj": 0.69336
+    },
+    "catboost_spec": {
+      "all": 0.72935,
+      "seen": 0.73515,
+      "disj": 0.69141
+    }
+  },
+  "ensembles_ago": {
+    "Routed_LGB_Only": {
+      "all": 0.73046,
+      "seen": 0.73591,
+      "disj": 0.69558
+    },
+    "Tri_Gen_Only": {
+      "all": 0.7293,
+      "seen": 0.73444,
+      "disj": 0.69569
+    },
+    "Tri_Spec_Only": {
+      "all": 0.72994,
+      "seen": 0.73557,
+      "disj": 0.69308
+    },
+    "Routed_Tri_35Gen_65Spec": {
+      "all": 0.73045,
+      "seen": 0.73588,
+      "disj": 0.69569
+    },
+    "Routed_Tri_45Gen_55Spec": {
+      "all": 0.73043,
+      "seen": 0.73583,
+      "disj": 0.69569
+    },
+    "Routed_TriPlusShallow_40_60": {
+      "all": 0.73029,
+      "seen": 0.73567,
+      "disj": 0.69574
+    }
+  },
+  "elapsed_seconds": 1276.7
+}

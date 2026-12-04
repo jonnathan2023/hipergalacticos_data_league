@@ -1,0 +1,212 @@
+{
+  "adversarial_4m_vs_sep_99": {
+    "auc": 0.72865,
+    "top10": [
+      {
+        "feature": "MESES_VIG_CREORI_MIN",
+        "gain": 80760.92
+      },
+      {
+        "feature": "d1_TASA_MAXIMA_ACTUAL_ENT",
+        "gain": 39112.18
+      },
+      {
+        "feature": "TASA_MAXIMA_ACTUAL_ENT",
+        "gain": 34796.26
+      },
+      {
+        "feature": "ANTIGUEDAD_PRIMER_DESEM_ENT",
+        "gain": 16023.41
+      },
+      {
+        "feature": "d1_NROENT_USO_TARJ_RCC",
+        "gain": 13324.55
+      },
+      {
+        "feature": "d1_NROENT_TOT_RCC",
+        "gain": 10705.31
+      },
+      {
+        "feature": "ACCEL_SALDO_STD_6_24",
+        "gain": 7631.38
+      },
+      {
+        "feature": "NRO_CUO_PAG_MIN",
+        "gain": 7349.0
+      },
+      {
+        "feature": "PLAZO_MIN_ORI_MESES",
+        "gain": 7007.89
+      },
+      {
+        "feature": "d1_RATIOSALDO_RCC_3M",
+        "gain": 6296.91
+      }
+    ]
+  },
+  "adversarial_ago_vs_sep_99": {
+    "auc": 0.64173,
+    "top10": [
+      {
+        "feature": "MESES_VIG_CREORI_MIN",
+        "gain": 43437.04
+      },
+      {
+        "feature": "PEOR_ATRASO_RCC",
+        "gain": 5323.91
+      },
+      {
+        "feature": "PLAZO_MIN_ORI_MESES",
+        "gain": 4964.76
+      },
+      {
+        "feature": "TASA_MAXIMA_ACTUAL_ENT",
+        "gain": 4649.3
+      },
+      {
+        "feature": "ANTIGUEDAD_PRIMER_DESEM_ENT",
+        "gain": 4062.0
+      },
+      {
+        "feature": "d1_SALCAP_PCT",
+        "gain": 2743.09
+      },
+      {
+        "feature": "d1_SALDO_VIGENTE",
+        "gain": 2037.92
+      },
+      {
+        "feature": "d1_SALCAP_TOT_RCC",
+        "gain": 1737.69
+      },
+      {
+        "feature": "d1_RATIOSALDO_RCC_3M",
+        "gain": 1469.44
+      },
+      {
+        "feature": "RATIO_VIG_PLAZO_ORI",
+        "gain": 1447.44
+      }
+    ]
+  },
+  "adversarial_may_vs_rest_99": {
+    "auc": 0.98333,
+    "top10": [
+      {
+        "feature": "d1_SALCAP_TOT_RCC",
+        "gain": 1143944.98
+      },
+      {
+        "feature": "MESES_VIG_CREORI_MIN",
+        "gain": 245642.81
+      },
+      {
+        "feature": "d1_SALCAP_PCT",
+        "gain": 61818.58
+      },
+      {
+        "feature": "PEOR_ATRASO_RCC",
+        "gain": 15700.83
+      },
+      {
+        "feature": "TASA_MAXIMA_ACTUAL_ENT",
+        "gain": 15264.38
+      },
+      {
+        "feature": "ACCEL_SALDO_STD_6_24",
+        "gain": 12340.18
+      },
+      {
+        "feature": "INGRESO",
+        "gain": 8686.39
+      },
+      {
+        "feature": "PLAZO_MIN_ORI_MESES",
+        "gain": 8483.42
+      },
+      {
+        "feature": "NRO_CUO_PAG_MIN",
+        "gain": 7897.87
+      },
+      {
+        "feature": "DIFF_ANTIG_ENT_SF",
+        "gain": 7537.2
+      }
+    ]
+  },
+  "adversarial_4m_vs_sep_89": {
+    "auc": 0.69144,
+    "top10": [
+      {
+        "feature": "MESES_VIG_CREORI_MIN",
+        "gain": 50561.99
+      },
+      {
+        "feature": "TASA_MAXIMA_ACTUAL_ENT",
+        "gain": 47382.18
+      },
+      {
+        "feature": "ANTIGUEDAD_PRIMER_DESEM_ENT",
+        "gain": 19209.76
+      },
+      {
+        "feature": "ACCEL_SALDO_STD_6_24",
+        "gain": 9956.09
+      },
+      {
+        "feature": "TASA_MIN_ENT",
+        "gain": 9230.72
+      },
+      {
+        "feature": "PLAZO_MIN_ORI_MESES",
+        "gain": 7462.85
+      },
+      {
+        "feature": "GAP_AVANCE_CUO_MONTO",
+        "gain": 7261.21
+      },
+      {
+        "feature": "NRO_CUO_PAG_MIN",
+        "gain": 5776.66
+      },
+      {
+        "feature": "TASA_MAX_ENT",
+        "gain": 5547.81
+      },
+      {
+        "feature": "ANTIGUEDAD_SF_CAPPED",
+        "gain": 3793.06
+      }
+    ]
+  },
+  "client_split_leakage_audit": {
+    "total_clean_alt_signatures": 94674,
+    "signatures_with_multiple_client_keys": 3099,
+    "signatures_split_across_folds": 2514,
+    "pct_signatures_split_across_folds": 2.655,
+    "rows_in_split_signatures": 8287,
+    "pct_rows_in_split_signatures": 3.039
+  },
+  "oot_deltas_and_rank_test": {
+    "B1_puro_89": {
+      "oot_jun": 0.71567,
+      "oot_ago_all": 0.72864,
+      "oot_ago_disj": 0.69057
+    },
+    "B1_10d_99": {
+      "oot_jun": 0.71567,
+      "oot_ago_all": 0.7288,
+      "oot_ago_disj": 0.68909
+    },
+    "B1_puro_89_plus_m_pct": {
+      "oot_jun": 0.71574,
+      "oot_ago_all": 0.72811,
+      "oot_ago_disj": 0.68804
+    },
+    "B1_10d_99_plus_m_pct": {
+      "oot_jun": 0.71574,
+      "oot_ago_all": 0.7285,
+      "oot_ago_disj": 0.68684
+    }
+  }
+}

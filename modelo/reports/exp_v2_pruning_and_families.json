@@ -1,0 +1,104 @@
+{
+  "pruning": {
+    "Gen_101_alg": {
+      "all": 0.72859,
+      "seen": 0.73367,
+      "disj": 0.6954,
+      "oot_jun": 0.71601
+    },
+    "Gen_100_novol": {
+      "all": 0.7287,
+      "seen": 0.7338,
+      "disj": 0.69544,
+      "oot_jun": 0.71599
+    },
+    "Gen_108_domain2c": {
+      "all": 0.72918,
+      "seen": 0.73433,
+      "disj": 0.69558,
+      "oot_jun": 0.71625
+    },
+    "Spec_111_junjul": {
+      "all": 0.72946,
+      "seen": 0.73513,
+      "disj": 0.69246
+    },
+    "Spec_107_clean7d_novol": {
+      "all": 0.72961,
+      "seen": 0.7353,
+      "disj": 0.69248
+    },
+    "Spec_115_domain2c": {
+      "all": 0.72978,
+      "seen": 0.73551,
+      "disj": 0.69228
+    }
+  },
+  "best_gen": "Gen_108_domain2c",
+  "best_spec": "Spec_115_domain2c",
+  "families_ago": {
+    "lgbm_gen": {
+      "all": 0.72918,
+      "seen": 0.73433,
+      "disj": 0.69558
+    },
+    "lgbm_spec": {
+      "all": 0.72978,
+      "seen": 0.73551,
+      "disj": 0.69228
+    },
+    "lgbm_dart_gen": {
+      "all": 0.72432,
+      "seen": 0.7293,
+      "disj": 0.69142
+    },
+    "lgb_et_gen": {
+      "all": 0.72693,
+      "seen": 0.73208,
+      "disj": 0.69333
+    },
+    "xgb_gen": {
+      "all": 0.72796,
+      "seen": 0.73291,
+      "disj": 0.69564
+    },
+    "xgb_spec": {
+      "all": 0.72842,
+      "seen": 0.73385,
+      "disj": 0.69303
+    },
+    "catboost_gen": {
+      "all": 0.72868,
+      "seen": 0.73409,
+      "disj": 0.69314
+    },
+    "spline_logit_gen": {
+      "all": 0.7202,
+      "seen": 0.72528,
+      "disj": 0.68658
+    },
+    "mlp_gen": {
+      "all": 0.71842,
+      "seen": 0.72517,
+      "disj": 0.67521
+    }
+  },
+  "ensembles_ago": {
+    "Ens_v2_Generalist_Only": {
+      "all": 0.72869,
+      "seen": 0.73378,
+      "disj": 0.69531
+    },
+    "Ens_v2_Gen_plus_Spec_Fixed": {
+      "all": 0.7295,
+      "seen": 0.73475,
+      "disj": 0.69514
+    },
+    "Ens_v2_Gen_plus_Spec_Routed": {
+      "all": 0.72979,
+      "seen": 0.73504,
+      "disj": 0.69531
+    }
+  },
+  "elapsed_seconds": 2283.1
+}

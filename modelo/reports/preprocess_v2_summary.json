@@ -1,0 +1,26 @@
+{
+  "n_train_rows": 272730,
+  "n_test_rows": 68248,
+  "n_total_features": 111,
+  "inf_columns": {},
+  "client_key_v2_audit": {
+    "total_rows": 340978,
+    "merges_k1": 173462,
+    "merges_alt_contract": 1954,
+    "merges_k3_demog_ing": 84,
+    "unique_client_keys": 106143,
+    "same_month_collisions_after_fix": 0,
+    "remaining_split_clean_alt_sigs": 331,
+    "jul_ago_matched_pairs": 58329,
+    "jul_ago_edad_ok_pct": 99.9983,
+    "jul_ago_meses_activo_ok_pct": 99.9931
+  },
+  "feature_groups_counts": {
+    "hygiene_new": 15,
+    "block1_financial": 16,
+    "block2_cycle": 13,
+    "block2b_algebraic": 12,
+    "block3_panel_deltas": 10,
+    "raw_kept": 45
+  }
+}
