@@ -346,6 +346,10 @@ def prepare_feature_frames() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Load raw data, clean base features, and attach pruned domain + OHE + Lag1 features."""
     tr_raw, te_raw, _ = load_raw_data()
     tr, te = clean_base_features(tr_raw, te_raw, cat_mode="str")
+    # Remove Oracle MONTHS_BETWEEN 30-day vs 31-day decimal fingerprint
+    for df in (tr, te):
+        df["MESES_VIG_CREORI_MIN"] = np.floor(df["MESES_VIG_CREORI_MIN"])
+        df["ANTIGUEDAD_PRIMER_DESEM_ENT"] = np.floor(df["ANTIGUEDAD_PRIMER_DESEM_ENT"])
     tr_dom = build_domain_features(tr)
     te_dom = build_domain_features(te)
     tr_ohe, te_ohe = add_ohe_cats(tr, te, ["GENERO", "ESTADO_CIVIL", "TIPO_VIVIENDA"])
@@ -461,13 +465,13 @@ def main() -> None:
     )
     xgb_lag_params = dict(
         n_estimators=1000,
-        learning_rate=0.03,
-        max_depth=4,
-        min_child_weight=350,
+        learning_rate=0.02,
+        max_depth=6,
+        min_child_weight=200,
         subsample=0.8,
         colsample_bytree=0.45,
-        reg_alpha=4.0,
-        reg_lambda=80.0,
+        reg_alpha=3.0,
+        reg_lambda=35.0,
         tree_method="hist",
         n_jobs=16,
     )

@@ -8,10 +8,11 @@
 
 El **Reto 1** consiste en estimar la probabilidad (`PROBABILIDAD`) de que cada cliente del corte de **septiembre 2025** reciba al menos un desembolso de crédito de consumo en **octubre 2025** en cualquier entidad del sistema financiero (`TARGET = 1`).
 
-| Métrica de Validación (Agosto 2025, 68,514 filas) | Resultado Final (Ensemble) |
+| Métrica de Validación (Agosto 2025, 68,514 filas) | Resultado Final (Ensemble ALL-ExpA) |
 |---|---:|
-| **ROC-AUC OOT Client-Disjoint** *(clientes no vistos en train, cero fuga)* | **0.72701** |
-| **ROC-AUC OOT Estándar** *(corte completo de agosto)* | **0.73732** |
+| **ROC-AUC OOT Client-Disjoint** *(clientes no vistos en train, cero fuga)* | **0.72711** |
+| **ROC-AUC OOT Estándar** *(corte completo de agosto)* | **0.73734** |
+| **Kaggle Public Leaderboard** | **0.725316** |
 | **Drift Adversarial Aug vs Sep** *(tras truncar `MONTHS_BETWEEN`)* | **0.57925** (antes `0.62752`) |
 
 ---
@@ -96,13 +97,11 @@ Para garantizar que los modelos generalicen a octubre y no memoricen clientes ni
 | `lgb_reg` (LightGBM ExpA regularizado) | 94 | 0.72507 | 0.73658 | — | — |
 | `lgb_lag1` (LightGBM ExpA + lags 1m) | 106 | 0.72594 | 0.73766 | — | — |
 | **Blend LightGBM (`0.40*reg + 0.60*lag1`)** | — | **0.72669** | **0.73827** | — | — |
-| `cb_mj` (CatBoost May–Jul) | 94 | 0.72337 | 0.73051 | 0.75281 | +0.0294 |
-| `cb_lag1` (CatBoost + lags 1m) | 106 | 0.72408 | 0.73125 | 0.75769 | +0.0336 |
-| **Blend CatBoost** (`0.35*mj + 0.65*lag1`) | — | **0.72490** | **0.73187** | — | — |
+| `cb_lag1` (CatBoost ExpA + lags 1m) | 106 | 0.72504 | 0.73455 | — | — |
 | `xgb_main` (XGBoost 3 seeds) | 101 | 0.72357 | 0.73053 | — | — |
-| `xgb_lag1` (XGBoost + lags 1m, 3 seeds) | 122 | 0.72444 | 0.73064 | — | — |
+| `xgb_lag1` (XGBoost ExpA + lags 1m, 3 seeds) | 122 | **0.72609** | **0.73401** | — | — |
 | `spline_logistic` | — | 0.71985 | 0.72256 | — | — |
-| **Ensemble Final (`src/ensemble.py`)** | — | **0.72701** | **0.73732** | — | — |
+| **Ensemble Final ALL-ExpA (`60/15/25`)** | — | **0.72711** | **0.73734** | — | — |
 
 ---
 
