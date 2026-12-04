@@ -1,0 +1,14 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\paso3_salida.txt
+=== 1. Junio: modelo base vs con target del mes anterior ===
+  AUC base            = 0.71791
+  AUC variable dentro = 0.71881 | vs base +0.00088 IC95 [-0.00004, +0.00175] P(gana)=0.97
+  AUC ajuste posterior= 0.71846 | vs base +0.00054 IC95 [+0.00018, +0.00090] P(gana)=1.00
+  coeficientes [logit_base, lag_y, has_lag] media=[ 0.9287  0.1843 -0.0385] sd=[0.0062 0.0091 0.0194]
+
+=== 2. Submission con el ajuste aplicado al ensemble ===
+  cobertura lag en septiembre=0.838 | clientes con lag_y=1: 7558
+  Spearman vs ensemble original=0.9982 | coincidencia top 20 %=0.958
+  media original=0.2193 | media nueva=0.2165
+  C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\submission_lagy.csv -> valid=True errors=[]
+
+########## 2/3 Variantes del modelo (lo más largo) ##########

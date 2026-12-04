@@ -1,0 +1,20 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\mejora2_ranking_salida.txt
+      julio: tasa original=0.284 | ambiguos=0.119 | tasa corregida=0.188
+BASE ACTUAL (ensemble + julio_corr_grande): AUC agosto = 0.72691
+
+>>> IDEA 3: LightGBM entrenado para ordenar (rank_xendcg)
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+  ranking solo AUC=0.72492 | vs mismo modelo binario -0.00011 IC95 [-0.00080, +0.00070] P(gana)=0.39
+  [ranking] base+idea AUC anidado=0.72703 | vs BASE ACTUAL +0.00012 IC95 [-0.00006, +0.00031] P(gana)=0.89 (peso=0.20)
+    -> sub_ranking.csv: valid=True
+    -> sub_ranking_lagy.csv: valid=True
+  (127s)
+
+=== RESUMEN: cuánto le suma cada idea a lo mejor que ya tenemos ===
+  ranking                                  +0.00012  IC95 [-0.00006, +0.00031]  P(gana)=0.89
+
+LISTO. Pásale a Claude el archivo resultados/mejora2_salida.txt

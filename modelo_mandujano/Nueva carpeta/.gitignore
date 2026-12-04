@@ -1,0 +1,12 @@
+# Datos (pesados; ya están en el repo de tu amigo con Git LFS)
+data/
+
+# Cachés y salidas pesadas
+resultados/*.pkl
+resultados/exp/
+resultados/subs*/*.npy
+outputs/
+
+# Python
+__pycache__/
+*.pyc

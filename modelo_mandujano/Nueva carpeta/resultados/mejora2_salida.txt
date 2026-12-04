@@ -1,0 +1,76 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\mejora2_salida.txt
+      julio: tasa original=0.284 | ambiguos=0.119 | tasa corregida=0.188
+BASE ACTUAL (ensemble + julio_corr_grande): AUC agosto = 0.72691
+
+>>> IDEA 2: tratamiento distinto para clientes nuevos
+  nuevos: 0.168 de agosto | 0.162 de septiembre
+  AUC base: nuevos=0.69880 | recurrentes=0.73211
+  componente=lgbm      peso=0.30 ajuste_nivel=+0.07 | AUC anidado=0.72695 (nuevos=0.69835)
+  componente=catboost  peso=0.02 ajuste_nivel=+0.07 | AUC anidado=0.72696 (nuevos=0.69836)
+  componente=xgb_main  peso=0.15 ajuste_nivel=+0.08 | AUC anidado=0.72692 (nuevos=0.69815)
+  componente=xgb_lag1  peso=0.01 ajuste_nivel=+0.07 | AUC anidado=0.72696 (nuevos=0.69838)
+  componente=spline    peso=0.02 ajuste_nivel=+0.07 | AUC anidado=0.72693 (nuevos=0.69818)
+  componente=ninguno   peso=0.00 ajuste_nivel=+0.07 | AUC anidado=0.72696 (nuevos=0.69840)
+  [segmento_nuevos] base+idea AUC anidado=0.72696 | vs BASE ACTUAL +0.00005 IC95 [-0.00012, +0.00021] P(gana)=0.72 (mejor: ninguno, peso=0.00, nivel=+0.07)
+    -> sub_segmento_nuevos.csv: valid=True
+    -> sub_segmento_nuevos_lagy.csv: valid=True
+  (109s)
+
+>>> IDEA 4: restricciones monótonas en las variables clave
+  restringidas (+1 = sube la prob., -1 = la baja):
+    +1  MTOUSO_TARJETA_RCC  (rho=+0.251)
+    +1  CARD_TO_PROM_INC_RCC  (rho=+0.250)
+    +1  CARD_TO_INCOME  (rho=+0.247)
+    +1  AVG_CARD_PER_ENTITY  (rho=+0.247)
+    +1  NROENT_USO_TARJ_RCC  (rho=+0.246)
+    +1  NROENT_DIR_CONSUMO_RCC_3M  (rho=+0.242)
+    +1  CARD_SHARE_OF_CONSUMO  (rho=+0.240)
+    -1  PROM_INC_TO_RCC  (rho=-0.226)
+    +1  NROENT_TOT_RCC  (rho=+0.219)
+    -1  RATIO_SALDO_VIG_TO_RCC  (rho=-0.191)
+    -1  PROM_INC_TO_INCOME  (rho=-0.189)
+    +1  IMPLIED_EXT_SALDO_SOW  (rho=+0.178)
+    +1  MORTGAGE_OTHER_DEBT_EST  (rho=+0.174)
+    -1  SOW_ENT  (rho=-0.172)
+    +1  DTI_EXT  (rho=+0.169)
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+  monótono solo AUC=0.72423 | vs mismo modelo sin restricciones -0.00077 IC95 [-0.00134, -0.00028] P(gana)=0.00
+  [monotono] base+idea AUC anidado=0.72691 | vs BASE ACTUAL +0.00000 IC95 [+0.00000, +0.00000] P(gana)=0.00 (peso=0.00)
+    -> sub_monotono.csv: valid=True
+    -> sub_monotono_lagy.csv: valid=True
+  (138s)
+
+>>> IDEA 3: LightGBM entrenado para ordenar (rank_xendcg)
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+  ranking solo AUC=0.50000 | vs mismo modelo binario -0.22489 IC95 [-0.22928, -0.21970] P(gana)=0.00
+  !! la idea ranking falló: ValueError: Input contains NaN.
+  (34s)
+
+>>> IDEA 1: target del mes anterior DENTRO del modelo (valida en julio corregido)
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+  julio corregido: AUC sin lag=0.71983 | lag dentro=0.72001 | ajuste posterior=0.72036
+    lag dentro - sin lag      : +0.00021 IC95 [-0.00067, +0.00115] P(gana)=0.67
+    ajuste posterior - sin lag: +0.00052 IC95 [+0.00003, +0.00092] P(gana)=0.98
+    lag dentro - ajuste post. : -0.00031 IC95 [-0.00129, +0.00075] P(gana)=0.24
+  peso elegido en julio para el modelo con lag: 0.53 (por fold [0.5  0.5  0.6  0.55 0.5 ])
+    -> sub_lag_en_modelo.csv: valid=True
+  (65s)
+
+=== RESUMEN: cuánto le suma cada idea a lo mejor que ya tenemos ===
+  segmento_nuevos                          +0.00005  IC95 [-0.00012, +0.00021]  P(gana)=0.72
+  monotono                                 +0.00000  IC95 [+0.00000, +0.00000]  P(gana)=0.00
+  lag_en_modelo (vs ajuste post., julio)   -0.00031  IC95 [-0.00129, +0.00075]  P(gana)=0.24
+
+LISTO. Pásale a Claude el archivo resultados/mejora2_salida.txt

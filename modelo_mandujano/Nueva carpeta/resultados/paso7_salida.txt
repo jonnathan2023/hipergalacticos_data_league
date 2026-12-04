@@ -1,0 +1,10 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\paso7_salida.txt
+Variantes usadas: ['grande', 'jj_corr_grande', 'julio_corr', 'julio_corr_grande', 'julio_corr_reciente']
+AUC ensemble=0.72668 | AUC promedio variantes=0.72426
+Pesos por fold=[0.25 0.2  0.2  0.3  0.15] -> w=0.220
+Mezcla final AUC anidado=0.72679 | vs ensemble +0.00011 IC95 [-0.00013, +0.00035] P(gana)=0.81
+  -> no se distingue del ensemble solo
+sub_mezcla_final.csv: valid=True | Spearman vs ensemble=0.9994
+sub_mezcla_final_lagy.csv: valid=True
+
+LISTO. Pásale a Claude los archivos resultados/paso3_salida.txt, paso6_salida.txt y paso7_salida.txt

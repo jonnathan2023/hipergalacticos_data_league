@@ -1,0 +1,63 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\mejora3_salida.txt
+      julio: tasa original=0.284 | ambiguos=0.119 | tasa corregida=0.188
+BASE ACTUAL (ensemble + julio_corr_grande): AUC agosto = 0.72691
+
+>>> IDEA 1: LightGBM de tu amigo reentrenado con julio corregido (reemplaza al original)
+  lgb_reg:
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+    lgb_reg corregido AUC disjoint=0.72370
+  lgb_et:
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+    lgb_et corregido AUC disjoint=0.72387
+  lgb_lag1:
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+    lgb_lag1 corregido AUC disjoint=0.72479
+  LGBM corregido=0.72604 vs LGBM de tu amigo=0.72657 | -0.00055 IC95 [-0.00119, +0.00005] P(gana)=0.04
+  [pipeline_corregido] base+idea AUC anidado=0.72654 | vs BASE ACTUAL -0.00037 IC95 [-0.00080, +0.00005] P(gana)=0.04 
+    -> sub_pipeline_corregido.csv: valid=True
+    -> sub_pipeline_corregido_lagy.csv: valid=True
+  (310s)
+
+>>> IDEA 2: julio_corr_grande con 10 semillas
+  Spearman 10 semillas vs 3 semillas=0.99872 (no se valida: solo quita ruido)
+    -> sub_semillas10.csv: valid=True
+    -> sub_semillas10_lagy.csv: valid=True
+  (260s)
+
+>>> IDEA 4: más peso a clientes parecidos al mes a predecir
+  adversarial may-jul vs agosto AUC=0.7619 | pesos: p5=0.29 mediana=1.00 p95=2.00
+    fold 1/5 listo
+    fold 2/5 listo
+    fold 3/5 listo
+    fold 4/5 listo
+    fold 5/5 listo
+  con pesos AUC=0.72371 | vs mismo modelo sin pesos -0.00128 IC95 [-0.00204, -0.00047] P(gana)=0.00
+  [peso_adversarial] base+idea AUC anidado=0.72688 | vs BASE ACTUAL -0.00003 IC95 [-0.00009, +0.00004] P(gana)=0.20 (peso=0.05)
+  adversarial may-ago vs septiembre AUC=0.7205
+    -> sub_peso_adversarial.csv: valid=True
+    -> sub_peso_adversarial_lagy.csv: valid=True
+  (162s)
+
+>>> FINAL: sub_ranking + ['semillas10']
+  Spearman final vs sub_ranking=0.99997
+    -> sub_final_todo.csv: valid=True
+    -> sub_final_todo_lagy.csv: valid=True
+
+=== RESUMEN: cuánto suma cada idea (validación en agosto) ===
+  peso_adversarial       -0.00003  IC95 [-0.00009, +0.00004]  P(gana)=0.20
+  pipeline_corregido     -0.00037  IC95 [-0.00080, +0.00005]  P(gana)=0.04
+  semillas10             (no se valida; solo reduce ruido)
+
+LISTO. Pásale a Claude el archivo resultados/mejora3_salida.txt
