@@ -1,0 +1,25 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\mejora6_salida.txt
+      julio: tasa original=0.284 | ambiguos=0.119 | tasa corregida=0.188
+BASE ACTUAL (ensemble + julio_corr_grande): AUC agosto = 0.72691
+    fold 1/5 listo (4s)
+    fold 2/5 listo (6s)
+    fold 3/5 listo (9s)
+    fold 4/5 listo (12s)
+    fold 5/5 listo (14s)
+
+  julio: cobertura LAG1=0.834 LAG2=0.711 | P(y=1|LAG2=1)=0.331 P(y=1|LAG2=0)=0.158
+
+  AUC julio: base=0.71983 | A (mes anterior)=0.72036 | B (+ hace 2 meses)=0.72076
+    A - base : +0.00051 IC95 [+0.00003, +0.00090] P(gana)=0.98
+    B - base : +0.00091 IC95 [+0.00032, +0.00140] P(gana)=0.99
+    B - A    : +0.00040 IC95 [+0.00002, +0.00071] P(gana)=0.98   <- lo que suma el historial
+  coef A [base, lag1, has1]             = [ 0.9762  0.1858 -0.1214]
+  coef B [base, lag1, has1, lag2, has2] = [ 0.9585  0.1705 -0.0695  0.1817 -0.0914]
+
+  septiembre: cobertura LAG2=0.625 | con LAG2=1: 4360 clientes
+  sub_historial_lagy.csv: valid=True | Spearman vs sub_ranking_lagy (el subido)=0.99791
+
+=== VEREDICTO ===
+  El historial SUMA (mejora real). Subir resultados/subs6/sub_historial_lagy.csv
+
+LISTO en 56s. Pásale a Claude el archivo resultados/mejora6_salida.txt

@@ -1,0 +1,23 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\mejora5_salida.txt
+      julio: tasa original=0.284 | ambiguos=0.119 | tasa corregida=0.188
+BASE ACTUAL (ensemble + julio_corr_grande): AUC agosto = 0.72691
+
+>>> xgb
+    fold 1/5 listo (19s)
+    fold 2/5 listo (39s)
+    fold 3/5 listo (60s)
+    fold 4/5 listo (81s)
+    fold 5/5 listo (102s)
+  xgb solo AUC=0.72480 | Spearman vs ensemble=0.9870
+  [xgb] base+idea AUC anidado=0.72692 | vs BASE ACTUAL +0.00001 IC95 [-0.00006, +0.00008] P(gana)=0.63 (peso=0.08, por fold [0.1  0.1  0.05 0.05 0.1 ])
+    -> sub_xgb.csv: valid=True
+    -> sub_xgb_lagy.csv: valid=True
+  (222s)
+
+>>> FINAL: sub_ranking + []
+  Ninguno ganó en >= 90 %: se mantiene sub_ranking_lagy.csv
+
+=== RESUMEN: cuánto suma cada modelo (validación en agosto) ===
+  xgb    +0.00001  IC95 [-0.00006, +0.00008]  P(gana)=0.63
+
+LISTO. Pásale a Claude el archivo resultados/mejora5_salida.txt
