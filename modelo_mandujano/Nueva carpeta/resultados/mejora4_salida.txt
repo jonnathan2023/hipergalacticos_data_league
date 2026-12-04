@@ -1,0 +1,36 @@
+[log] guardando salida en C:\Users\mandu\OneDrive\Escritorio\hipergalacticos_data_league\modelo_mandujano\Nueva carpeta\resultados\mejora4_salida.txt
+      julio: tasa original=0.284 | ambiguos=0.119 | tasa corregida=0.188
+BASE ACTUAL (ensemble + julio_corr_grande): AUC agosto = 0.72691
+
+>>> extratrees
+    fold 1/5 listo (47s)
+    fold 2/5 listo (92s)
+    fold 3/5 listo (138s)
+    fold 4/5 listo (184s)
+    fold 5/5 listo (227s)
+  extratrees solo AUC=0.71729 | Spearman vs ensemble=0.9555 (más bajo = más distinto)
+  [extratrees] base+idea AUC anidado=0.72685 | vs BASE ACTUAL -0.00007 IC95 [-0.00016, +0.00004] P(gana)=0.08 (peso=0.06, por fold [0.05 0.05 0.1  0.   0.1 ])
+    -> sub_extratrees.csv: valid=True
+    -> sub_extratrees_lagy.csv: valid=True
+  (335s)
+
+>>> mlp
+    fold 1/5 listo (17s)
+    fold 2/5 listo (31s)
+    fold 3/5 listo (44s)
+    fold 4/5 listo (57s)
+    fold 5/5 listo (71s)
+  mlp solo AUC=0.71113 | Spearman vs ensemble=0.9265 (más bajo = más distinto)
+  [mlp] base+idea AUC anidado=0.72687 | vs BASE ACTUAL -0.00004 IC95 [-0.00012, +0.00004] P(gana)=0.20 (peso=0.03, por fold [0.05 0.05 0.   0.   0.05])
+    -> sub_mlp.csv: valid=True
+    -> sub_mlp_lagy.csv: valid=True
+  (106s)
+
+>>> FINAL: sub_ranking + []
+  Ninguno ganó en >= 90 %: se mantiene sub_ranking_lagy.csv
+
+=== RESUMEN: cuánto suma cada modelo (validación en agosto) ===
+  mlp          -0.00004  IC95 [-0.00012, +0.00004]  P(gana)=0.20
+  extratrees   -0.00007  IC95 [-0.00016, +0.00004]  P(gana)=0.08
+
+LISTO. Pásale a Claude el archivo resultados/mejora4_salida.txt
