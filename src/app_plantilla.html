@@ -21,7 +21,7 @@ b{font-weight:700}
 .top h1{font-size:21px;font-weight:800}
 .top p{color:var(--mut);font-size:12.5px;margin-top:3px}
 .acts{display:flex;gap:10px;align-items:center}
-.pill{font-size:12px;padding:7px 12px;border-radius:999px;background:#20273A;border:1px solid #333C55;color:#C9D1DE;white-space:nowrap}
+.pill{font-size:12px;padding:7px 12px;border-radius:999px;background:#20273A;border:1px solid #333C55;color:#C9D1DE;white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
 .live{display:flex;align-items:center;gap:7px;color:#8CE99A;background:#13271C;border-color:#24543A}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--g);animation:pulse 1.6s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(64,192,87,.7)}70%{box-shadow:0 0 0 9px rgba(64,192,87,0)}100%{box-shadow:0 0 0 0 rgba(64,192,87,0)}}
@@ -259,6 +259,19 @@ tbody tr:hover td{background:#182030}
 #p2 .g2 .card:nth-child(2) h3{font-size:18px}
 #p2 .g2 .card:nth-child(2) .sub{font-size:13.5px}
 #p2 .g2 .card:nth-child(2) .legend{font-size:14px}
+.imp{display:none;margin-bottom:12px;border-color:#3A3570}
+.imp.on{display:block;animation:fade .3s ease}
+.impg{display:grid;grid-template-columns:320px 1fr;gap:14px;margin-top:10px}
+.drop{border:2px dashed #4A4F8A;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;cursor:pointer;background:#16183A;transition:background .15s}
+.drop:hover,.drop.over{background:#221C44}
+.drop input{display:none}
+.drop .big{font-size:34px}
+.drop b{font-size:14px;margin:4px 0}
+.drop small{color:var(--mut);font-size:12px}
+.impi{font-size:13px;color:#C9D1DE;display:flex;flex-direction:column;gap:6px;line-height:1.5}
+.impi code{background:#1B2130;border-radius:5px;padding:1px 5px;font-size:12px;color:#B197FC}
+.impst{margin-top:4px;font-size:13px}
+.impst.ok{color:#8CE99A}.impst.err{color:#FFA8A8}
 .foot{color:#6E788A;font-size:11.5px;margin-top:14px;text-align:center}
 .toast{position:fixed;right:22px;bottom:22px;background:#1B2E22;border:1px solid #2F6B43;color:#B2F2BB;padding:12px 16px;border-radius:12px;font-weight:600;font-size:13px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:9999}
 .toast.show{opacity:1;transform:none}
@@ -271,6 +284,7 @@ tbody tr:hover td{background:#182030}
       <div><h1>Radar de Crédito · Plataforma Comercial</h1>
       <p>Crédito de consumo para clientes con crédito vigente · el modelo dice a quién llamar y cuántos créditos esperar</p></div></div>
     <div class="acts"><div class="pill" id="mesPill"></div><div class="pill live"><span class="dot"></span>Campaña activa</div>
+      <button class="btn sm" onclick="toggleImport()" style="background:#2A3247">⬆ Importar nueva data</button>
       <button class="btn main" onclick="generar(true)">⚡ Generar campaña</button><button class="btn xls" onclick="exportarExcel()">⬇ Exportar Excel</button></div>
   </div>
 
@@ -282,6 +296,21 @@ tbody tr:hover td{background:#182030}
     </div>
     <div class="glob"><label>¿A cuántos clientes puede llamar el equipo este mes? <b id="nCallsTxt"></b></label>
       <input type="range" id="nCalls" min="500" max="30000" step="500" value="6000"></div>
+  </div>
+
+  <div class="card imp" id="impBox">
+    <h3>⬆ Importar nueva data <span>corte mensual ya puntuado por el modelo</span></h3>
+    <div class="impg">
+      <label class="drop" id="drop"><input type="file" id="fileIn" accept=".csv,.txt">
+        <div class="big">📂</div><b>Arrastra aquí el CSV o haz clic para elegirlo</b><small>se procesa en tu computadora: nada sale a internet</small></label>
+      <div class="impi">
+        <div><b>Columnas obligatorias:</b> <code>ID_REGISTRO</code> y la probabilidad (<code>PROBABILIDAD</code>, <code>PROB</code>, <code>SCORE</code> o <code>TARGET</code>).</div>
+        <div><b>Opcionales:</b> <code>DISTRITO</code>, <code>INGRESO</code>, <code>SOW_ENT</code>, <code>SALCAP_TOT_RCC</code>, <code>NROENT_TOT_RCC</code>, <code>MTOUSO_TARJETA_RCC</code>, <code>PEOR_ATRASO_RCC</code>, <code>PEOR_CALIFICACION_RCC_ULT12M</code> (con estas se calculan bloqueo SBS y oferta).</div>
+        <label class="chk" style="margin-top:4px"><input type="checkbox" id="calIn" checked> Calibrar con agosto (convierte el puntaje en probabilidad real por percentil; déjalo marcado si el archivo viene del modelo sin calibrar)</label>
+        <div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm" onclick="descargarPlantilla()">⬇ Descargar plantilla</button><button class="btn sm" onclick="volverOriginal()">↺ Volver al corte original</button></div>
+        <div class="impst" id="impSt"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ============================== PESTAÑA 1: RESUMEN -->
@@ -385,7 +414,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
 function kpiBox(el,defs){if(!el.children.length)el.innerHTML=defs.map(([id,l,c])=>`<div class="kpi" style="--c:${c}"><div class="l">${l}</div><div class="v" id="k_${id}">0</div><div class="s" id="s_${id}"></div></div>`).join("");}
 
 // ------------------------------------------------------------------ cálculos de la campaña (agosto real)
-const TOTAL=D.cartera_esperados, N=D.n_cartera, TASA=D.pos_aug/D.n_aug;
+let TOTAL=D.cartera_esperados, N=D.n_cartera;const TASA=D.pos_aug/D.n_aug;
 function esperados(n){const f=Math.min(1,n/N);return{m:curveAt(D.curve.m,f)*TOTAL,r:curveAt(D.curve.r,f)*TOTAL,a:f*TOTAL};}
 function llamadasPara(meta){ // menor n con modelo y al azar
   const c=D.curve.m;let k=c.findIndex(v=>v*TOTAL>=meta);const nm=k<0?null:Math.ceil(k/(c.length-1)*N);
@@ -517,7 +546,7 @@ function datosCliente(m){
     +box("Uso de tarjetas",S_(m[3]),"en todo el sistema");
 }
 const RES=[[3,"✅ Tomó el crédito"],[2,"🤔 Interesado"],[4,"❌ No le interesa"],[5,"📵 No contesta"]];
-const pTxt=p=>p>=.95?"95 % o más":(100*p).toFixed(1)+" %";
+const pTxt=p=>(100*p).toFixed(2)+" %";
 function pintarFicha(){
   const vis=filasLP();if(vis.length&&!vis.includes(sel))sel=vis[0];if(sel>=S.nCalls)sel=0;
   const r=ROWS[sel],a=S.asig[sel],b=banda(r[1]),m=r[10]||[],fm=(v,pre="",suf="",d=0)=>v===null||v===undefined?"—":pre+fmt(v,d)+suf;
@@ -589,6 +618,67 @@ function exportarExcel(){
     toast(`⬇ Excel listo: resumen + ${S.nA} hojas (una por colocador)`);}catch(e){toast("No se pudo exportar: "+e.message);}
 }
 
+// ------------------------------------------------------------------ importar nueva data
+const ORIG={rows:D.rows,n_cartera:D.n_cartera,n_bloq:D.n_bloq,n_baja:D.n_baja,esp:D.cartera_esperados,mean:D.mean_p,mes:D.mes};
+function toggleImport(){$("impBox").classList.toggle("on");}
+function parseCSV(txt){
+  txt=txt.replace(/^﻿/,"");const first=txt.split(/\r?\n/,1)[0];const sep=(first.split(";").length>first.split(",").length)?";":",";
+  const out=[];let row=[],cur="",q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true;else if(c===sep){row.push(cur);cur="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;row.push(cur);cur="";if(row.length>1||row[0]!=="")out.push(row);row=[];}
+    else cur+=c;}
+  if(cur!==""||row.length){row.push(cur);out.push(row);}return out;}
+function calibrar(scores){ // percentil del puntaje -> probabilidad calibrada de agosto
+  const idx=scores.map((v,i)=>i).sort((a,b)=>scores[a]-scores[b]),n=scores.length,out=new Array(n),c=D.calib;
+  idx.forEach((i,k)=>{const q=n>1?k/(n-1):1,pos=q*(c.length-1),lo=Math.floor(pos),hi=Math.min(c.length-1,lo+1);out[i]=c[lo]+(c[hi]-c[lo])*(pos-lo);});return out;}
+function importar(nombre,txt){
+  const st=$("impSt");st.className="impst";
+  try{
+    const t=parseCSV(txt);if(t.length<2)throw new Error("el archivo está vacío");
+    const H=t[0].map(h=>h.trim().toUpperCase()),col=(...ns)=>{for(const n of ns){const k=H.indexOf(n);if(k>=0)return k;}return -1;};
+    const cId=col("ID_REGISTRO","ID","ID_CLIENTE"),cP=col("PROBABILIDAD","PROB_CAL","PROB","SCORE","TARGET");
+    if(cId<0||cP<0)throw new Error("faltan columnas: se necesita ID_REGISTRO y PROBABILIDAD");
+    const g=n=>col(n),cD=col("DISTRITO","ZONA"),cI=g("INGRESO"),cS=g("SOW_ENT"),cC=g("SALCAP_TOT_RCC"),cE=g("NROENT_TOT_RCC"),cT=g("MTOUSO_TARJETA_RCC"),cA=g("PEOR_ATRASO_RCC"),cQ=g("PEOR_CALIFICACION_RCC_ULT12M");
+    const num=(r,k)=>{if(k<0)return null;const v=parseFloat(String(r[k]).replace(",","."));return isNaN(v)?null:v;};
+    const prev={};ORIG.rows.forEach(r=>prev[r[0]]=r);
+    const zIdx={};D.zonas.forEach((z,k)=>zIdx[z.name.toLowerCase()]=k);
+    const W=[1.2,.75,.7,.55,.45,.45,.4,.4,.36,.27,.14,.1].slice(0,D.zonas.length),WS=W.reduce((a,b)=>a+b,0);
+    const zHash=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;let x=(h%10000)/10000*WS;for(let k=0;k<W.length;k++){x-=W[k];if(x<=0)return k;}return 0;};
+    if(!D.razones.includes("Sin detalle (corte importado)"))D.razones.push("Sin detalle (corte importado)");
+    const rSin=D.razones.indexOf("Sin detalle (corte importado)");
+    const datos=[];let sinMatch=0;
+    for(let i=1;i<t.length;i++){const r=t[i],id0=String(r[cId]??"").trim();if(!id0)continue;const p=num(r,cP);if(p===null)continue;
+      const id=/^\d+$/.test(id0)?+id0:id0,old=prev[id];if(!old)sinMatch++;
+      let of=old?old[8]:3;
+      if(cA>=0||cQ>=0||cS>=0){const at=num(r,cA)||0,cal=cQ>=0?String(r[cQ]||"0.NORMAL").trim():"0.NORMAL",sow=num(r,cS)??100,sal=num(r,cC)??0,tj=num(r,cT)??0;
+        const apto=at===0&&(cal==="0.NORMAL"||cal==="8.SIN CALIFICACION"||cal==="");of=!apto?0:(sow<60&&sal>5000?1:(tj>=2000?2:3));}
+      let z=old?old[4]:zHash(id);if(cD>=0){const k=zIdx[String(r[cD]).trim().toLowerCase()];if(k!==undefined)z=k;}
+      const om=old?old[10]:[null,null,null,null,null,null];
+      const met=[num(r,cI)??om[0],num(r,cS)??om[1],om[2],num(r,cT)??om[3],num(r,cC)??om[4],num(r,cE)??om[5]];
+      datos.push({id,p,tipo:old?old[3]:2,z,raz:old?old[5]:rSin,of,shap:old?old[9]:0,met});}
+    if(!datos.length)throw new Error("no se encontró ninguna fila válida");
+    const cal=$("calIn").checked&&datos.length>=1000;
+    const ps=cal?calibrar(datos.map(d=>d.p)):datos.map(d=>Math.min(1,Math.max(0,d.p)));
+    datos.forEach((d,i)=>d.p=ps[i]);datos.sort((a,b)=>b.p-a.p);
+    const n=datos.length;
+    D.rows=datos.map((d,k)=>[d.id,Math.round(d.p*10000)/10000,k<n*.1?0:k<n*.3?1:2,d.tipo,d.z,d.raz,0,0,d.of,d.shap,d.met]);
+    D.n_cartera=n;D.n_bloq=D.rows.filter(r=>r[8]===0).length;D.cartera_esperados=D.rows.reduce((a,r)=>a+r[1],0);D.mean_p=D.cartera_esperados/n;
+    D.n_baja=D.rows.filter(r=>r[8]!==0&&banda(r[1])===2).length;D.mes="Corte importado: "+nombre;
+    TOTAL=D.cartera_esperados;N=D.n_cartera;$("mesPill").textContent=D.mes;
+    armarPool();sel=0;filtroA=null;generar(true);
+    st.className="impst ok";st.innerHTML=`✔ <b>${esc(nombre)}</b> cargado: ${fmt(n)} clientes · ${fmt(D.n_bloq)} bloqueados · ${fmt(sinMatch)} sin datos extra del corte anterior · ${cal?"calibrado con agosto":($("calIn").checked?"probabilidad tal cual (menos de 1,000 clientes: no se calibra por percentil)":"probabilidad tal cual")}.`;
+  }catch(e){st.className="impst err";st.textContent="✖ No se pudo importar: "+e.message;}
+}
+function volverOriginal(){Object.assign(D,{rows:ORIG.rows,n_cartera:ORIG.n_cartera,n_bloq:ORIG.n_bloq,n_baja:ORIG.n_baja,cartera_esperados:ORIG.esp,mean_p:ORIG.mean,mes:ORIG.mes});
+  TOTAL=D.cartera_esperados;N=D.n_cartera;$("mesPill").textContent=D.mes;armarPool();sel=0;filtroA=null;generar(true);$("impSt").className="impst ok";$("impSt").textContent="↺ Volviste al corte original.";}
+function descargarPlantilla(){
+  const H="ID_REGISTRO,PROBABILIDAD,DISTRITO,INGRESO,SOW_ENT,SALCAP_TOT_RCC,NROENT_TOT_RCC,MTOUSO_TARJETA_RCC,PEOR_ATRASO_RCC,PEOR_CALIFICACION_RCC_ULT12M";
+  const filas=ORIG.rows.slice(0,5).map(r=>{const m=r[10]||[];return [r[0],r[1],D.zonas[r[4]].name,m[0]??"",m[1]??"",m[4]??"",m[5]??"",m[3]??"",0,"0.NORMAL"].join(",");});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+[H,...filas].join("\n")],{type:"text/csv"}));a.download="plantilla_corte_mensual.csv";a.click();}
+function leerArchivo(f){if(!f)return;$("impSt").className="impst";$("impSt").textContent="⏳ Leyendo "+f.name+"…";const rd=new FileReader();rd.onload=()=>importar(f.name,rd.result);rd.readAsText(f);}
+
 // ------------------------------------------------------------------ orquestación
 let pagina="p1";
 function irA(p){pagina=p;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on",x.id===p));pintarPagina();}
@@ -612,6 +702,10 @@ const refLP=()=>{pintarLP();pintarFicha();};$("qId").addEventListener("input",re
 D.ofertas.forEach((o,k)=>{if(k>0)$("fOferta").innerHTML+=`<option value="${k}">${esc(o)}</option>`;});
 
 
+$("fileIn").addEventListener("change",e=>leerArchivo(e.target.files[0]));
+const dr=$("drop");["dragover","dragenter"].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove("over");}));
+dr.addEventListener("drop",e=>leerArchivo(e.dataTransfer.files[0]));
 generar(false);
 </script>
 </body>

@@ -98,6 +98,27 @@ def ubicar(top: pd.DataFrame, zonas: list[dict]) -> tuple[np.ndarray, np.ndarray
     return np.round(lat, 5), np.round(lon, 5)
 
 
+def pct_centro(x) -> np.ndarray:
+    """Percentil centrado (rango - 0.5) / n: nunca es 0 ni 1, así el cliente top no queda empatado."""
+    x = pd.Series(np.asarray(x, dtype=float))
+    return (x.rank(method="first").values - 0.5) / len(x)
+
+
+def calibrador(bt: pd.DataFrame):
+    """Calibración con agosto: percentil del puntaje -> probabilidad real, con una curva logística suave.
+
+    Se ajusta  P(tomar crédito) = 1 / (1 + exp(-(a + b·logit(percentil))))  con los clientes de agosto
+    (resultados reales, clientes no vistos). Es una curva continua y siempre creciente: cada cliente tiene su
+    propio %, nunca llega a 0 % ni a 100 %, y el promedio coincide con la tasa real de agosto.
+    """
+    from scipy.special import logit
+    from sklearn.linear_model import LogisticRegression
+    lg = lambda q: logit(np.clip(q, 1e-9, 1 - 1e-9)).reshape(-1, 1)
+    pct = pct_centro(bt["score_modelo"])
+    m = LogisticRegression(C=1e6, max_iter=1000).fit(lg(pct), bt["y"].values)
+    return lambda q: m.predict_proba(lg(np.asarray(q, dtype=float)))[:, 1]
+
+
 def cortes_roc(bt: pd.DataFrame) -> dict:
     """Cortes de Alta / Media / Baja sacados de la curva ROC de agosto (resultados reales, clientes no vistos).
 
@@ -105,10 +126,8 @@ def cortes_roc(bt: pd.DataFrame) -> dict:
       - Media/Baja: punto óptimo de la curva ROC (índice de Youden: máximo de aciertos - falsas alarmas).
       - Alta: el punto de la curva con 90 % de especificidad (solo 10 % de falsas alarmas).
     """
-    from sklearn.isotonic import IsotonicRegression
     from sklearn.metrics import roc_curve
-    pct = bt["score_modelo"].rank(pct=True).values
-    cal = IsotonicRegression(out_of_bounds="clip").fit(pct, bt["y"].values).predict(pct)
+    cal = calibrador(bt)(pct_centro(bt["score_modelo"]))
     fpr, tpr, thr = roc_curve(bt["y"].values, cal)
     k_y = int(np.argmax(tpr - fpr))
     k_a = int(np.flatnonzero(fpr <= 0.10)[-1])
@@ -141,7 +160,10 @@ def construir_datos() -> dict:
     auc_m = res.get("auc_agosto_modelo") or roc_auc_score(bt["y"], bt["score_modelo"])
     auc_r = res.get("auc_agosto_regla") or roc_auc_score(bt["y"], bt["score_regla"])
 
-    # mismo % calibrado en un bloque -> se desempata con el puntaje original del modelo (PROB)
+    # probabilidad exacta por cliente: calibración suavizada sobre el puntaje original del modelo (PROB)
+    if "PROB" in sc:
+        sc["PROB_CAL"] = calibrador(bt)(pct_centro(sc["PROB"]))
+    # si aún hay empates, se desempata con el puntaje original del modelo
     orden = ["PROB_CAL", "PROB"] if "PROB" in sc else ["PROB_CAL"]
     sc = sc.sort_values(orden, ascending=False).reset_index(drop=True)
 
@@ -242,7 +264,7 @@ def construir_datos() -> dict:
     met = list(zip(_num("INGRESO"), _num("SOW_ENT"), _num("NROENT_DIR_CONSUMO_RCC_3M"), _num("MTOUSO_TARJETA_RCC"),
                    _num("SALCAP_TOT_RCC"), _num("NROENT_TOT_RCC")))
 
-    rows = [[_id(i), round(float(p), 4), int(pr), int(t), int(z), ridx[r], float(la), float(lo), int(o)]
+    rows = [[_id(i), round(float(p), 6), int(pr), int(t), int(z), ridx[r], float(la), float(lo), int(o)]
             + [shap_rows[n], list(met[n])]
             for n, (i, p, pr, t, z, r, la, lo, o) in enumerate(zip(top["ID_REGISTRO"], top["PROB_CAL"], prio, tipo, top["_Z"],
                                                                      razon, lat, lon, top["_OF"]))]

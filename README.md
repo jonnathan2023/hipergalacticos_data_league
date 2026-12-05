@@ -55,9 +55,9 @@ hipergalacticos_data_league/
     - `reto1_pipeline.py`: Entrena en segundos los modelos base de referencia, guarda los `.joblib` en `models/` y genera `submissions/envio_{A,B,C,D}.csv`.
   - **MVP "Radar de Crédito" y análisis de negocio:**
     - `verificar_fuga.py`: Análisis empírico de fuga a la competencia (`SOW_ENT` bajo).
-    - `preparar_mvp.py` y `preparar_shap.py`: Calibración isotónica de probabilidades, backtest de captura en agosto y razones TreeSHAP por cliente.
+    - `preparar_mvp.py` y `preparar_shap.py`: Calibración de probabilidades, backtest de captura en agosto y razones TreeSHAP por cliente.
     - `app.py` / `abrir_app.py`: Aplicación web interactiva en Streamlit.
-    - `crear_app.py` / `crear_dashboard.py`: Generadores del tablero HTML autónomo con asignación de leads y exportación a Excel.
+    - `crear_app.py` / `crear_dashboard.py` (`app_plantilla.html`, `dashboard_plantilla.html`): Generadores del tablero HTML autónomo con calibración logística continua sobre percentiles de agosto, asignación de leads, importación local de nuevos cortes CSV en el navegador y exportación a Excel.
 - **`models/`**:
   - Listas seleccionadas (`variables_gbm.txt`, `variables_logit.txt`, `variables_logit_final.txt`, `variables_riesgo_filtro.txt`), tabla `seleccion_variables.csv`, `hiperparametros.json` y modelos serializados (`modelo_gbm_agosto.joblib`, `modelo_gbm_jun_ago.joblib`, `modelo_logit_agosto.joblib`).
 - **`requirements.txt`**: Versiones exactas (`==`) probadas en Python 3.12.
@@ -107,9 +107,12 @@ Imprime `Validación GBM: {'jun->jul': 0.73288, 'jul->ago': 0.75818}`, guarda lo
 # 1) Generar backtest, calibración y explicabilidad por cliente en resultados_mvp/
 python src/preparar_mvp.py
 
-# 2) Lanzar la aplicación interactiva en Streamlit
+# 2A) Abrir la plataforma HTML autónoma (con asignación de leads, exportación a Excel e importación de nuevos CSV)
+python src/crear_app.py
+
+# 2B) Alternativa: lanzar la aplicación interactiva en Streamlit
 python src/abrir_app.py
-# (alternativa directa: streamlit run src/app.py)
+# (o directo: streamlit run src/app.py)
 ```
 
 ---
