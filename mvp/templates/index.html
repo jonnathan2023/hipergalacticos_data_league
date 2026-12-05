@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCredit | Inteligencia Comercial · Data League 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 265px;
+      background: var(--sidebar);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 18px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 18px;
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: .02em; }
+    .brand span { font-size: 11px; color: #94a3b8; }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+      transition: .15s;
+    }
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+    .upload-box {
+      margin-top: auto;
+      background: #1e293b;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12.5px;
+    }
+    .upload-box h4 { margin: 0 0 6px; font-size: 13px; color: #f8fafc; }
+    .upload-box p { margin: 0 0 10px; color: #94a3b8; font-size: 11.5px; line-height: 1.4; }
+    .upload-box input[type="file"] { width: 100%; font-size: 11px; color: #cbd5e1; margin-bottom: 8px; }
+    .btn {
+      border: none; border-radius: 8px; padding: 8px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .source-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--primary-soft); color: #1e40af;
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    }
+    .source-pill.live { background: var(--green-soft); color: #166534; }
+    .content { padding: 22px 26px; max-width: 1320px; width: 100%; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .lbl { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+    .kpi .val { font-size: 26px; font-weight: 700; margin: 6px 0 4px; color: var(--text); }
+    .kpi .sub { font-size: 12px; color: var(--green); font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .grid-split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1024px) { .grid-split { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* Badges & Tables */
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .b-alta { background: var(--green-soft); color: #166534; }
+    .b-media { background: var(--amber-soft); color: #92400e; }
+    .b-baja { background: #f1f5f9; color: #475569; }
+    .b-risk { background: var(--red-soft); color: #991b1b; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 12px; }
+    tr:hover td { background: #f8fafc; }
+
+    .controls-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    input[type="text"], input[type="number"], select {
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; background: #fff;
+    }
+    .sim-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .chat-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; height: 320px; overflow-y: auto; background: #f8fafc; margin-bottom: 12px;
+    }
+    .msg { margin-bottom: 10px; padding: 10px 14px; border-radius: 10px; max-width: 85%; font-size: 13.5px; line-height: 1.5; }
+    .msg-user { background: var(--primary); color: #fff; margin-left: auto; }
+    .msg-bot { background: #fff; border: 1px solid var(--border); }
+    .chip {
+      background: var(--primary-soft); color: #1e40af; border: 1px solid #bfdbfe;
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer; font-weight: 500;
+    }
+    .chip:hover { background: #dbeafe; }
+    .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12.5px; margin-top: 10px; }
+    .kv-item { background: #f8fafc; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .kv-item span { display: block; color: var(--muted); font-size: 11px; }
+    .kv-item strong { font-size: 13.5px; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">SC</div>
+      <div>
+        <h1>SmartCredit</h1>
+        <span>Reto 1 · Data League 2026</span>
+      </div>
+    </div>
+
+    <button class="nav-btn active" onclick="showView('dashboard', this)">📊 Dashboard & Simulador</button>
+    <button class="nav-btn" onclick="showView('leads', this)">🎯 AI Lead Priority & SHAP</button>
+    <button class="nav-btn" onclick="showView('distribucion', this)">👥 Distribuir Leads & Excel</button>
+    <button class="nav-btn" onclick="showView('copiloto', this)">✨ Copiloto Comercial IA</button>
+
+    <div class="upload-box">
+      <h4>📤 Alimentar con Data Nueva</h4>
+      <p>Sube un nuevo corte mensual (.csv). El modelo Python procesa, limpia y genera nuevos leads en vivo.</p>
+      <input type="file" id="csvFile" accept=".csv" />
+      <button class="btn btn-primary" style="width:100%; margin-bottom:6px;" onclick="uploadCSV()">Ejecutar Modelo en Vivo</button>
+      <button class="btn btn-outline btn-sm" style="width:100%; background:#0f172a; color:#cbd5e1; border-color:#334155;" onclick="resetPortfolio()">Restaurar Corte Oficial</button>
+      <div id="uploadStatus" style="margin-top:8px; font-size:11.5px; color:#93c5fd;"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <strong style="font-size:16px;">Plataforma de Inteligencia Comercial</strong>
+        <span id="sourceBadge" class="source-pill">Cargando...</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="badge b-alta">Private ROC-AUC: 0.730990</span>
+        <button class="btn btn-primary btn-sm" onclick="document.querySelectorAll('.nav-btn')[2].click()">Generar Campaña Comercial →</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- VIEW 1: DASHBOARD & SIMULADOR -->
+      <div id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Clientes Evaluados</div><div class="val" id="kpiTotal">—</div><div class="sub" id="kpiBlocked">— bloqueados por riesgo SBS</div></div>
+          <div class="kpi"><div class="lbl">Prioridad Alta (≥ 35%)</div><div class="val" id="kpiHigh">—</div><div class="sub">Máxima propensión de desembolso</div></div>
+          <div class="kpi"><div class="lbl">Probabilidad Promedio</div><div class="val" id="kpiAvg">—</div><div class="sub">Estimación calibrada del modelo</div></div>
+          <div class="kpi"><div class="lbl">Desembolsos Esperados</div><div class="val" id="kpiExp">—</div><div class="sub">Suma de probabilidades en el corte</div></div>
+        </div>
+
+        <div class="sim-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong>🎛️ Simulador de Capacidad Comercial:</strong>
+              <span style="color:var(--muted); font-size:13px;">¿Cuántos clientes puedo contactar este mes?</span>
+            </div>
+            <div style="font-size:14px;">
+              Contactar al <strong id="simPctLabel" style="color:var(--primary);">20%</strong>
+              (<strong id="simCallsLabel">—</strong> clientes) →
+              <strong id="simExpLabel" style="color:var(--green);">— desembolsos esperados</strong>
+              (<span id="simGainLabel" style="font-weight:600;">—</span> de la demanda total)
+            </div>
+          </div>
+          <input type="range" id="simSlider" min="5" max="60" step="5" value="20" style="width:100%; margin-top:10px;" oninput="updateSim()" />
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Curva de Ganancia: Modelo IA vs Llamar al Azar</h3>
+            <canvas id="chartGains" height="190"></canvas>
+          </div>
+          <div class="card">
+            <h3>Oferta Comercial Recomendada (Cartera Total)</h3>
+            <canvas id="chartSegments" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: AI LEAD PRIORITY & SHAP -->
+      <div id="view-leads" class="view">
+        <div class="grid-split">
+          <div class="card">
+            <h3>AI Lead Priority (Ranking del Modelo)</h3>
+            <div class="controls-row">
+              <input type="text" id="searchId" placeholder="Buscar ID_REGISTRO (ej. DL1000226)" style="flex:1; min-width:170px;" onkeyup="if(event.key==='Enter') loadLeads()" />
+              <select id="filterPrio" onchange="loadLeads()">
+                <option value="Todas">Prioridad: Todas</option>
+                <option value="Alta">Alta</option>
+                <option value="Media">Media</option>
+                <option value="Baja">Baja</option>
+              </select>
+              <select id="filterSeg" onchange="loadLeads()">
+                <option value="Todos">Oferta: Todas</option>
+                <option value="Compra de Deuda">Compra de Deuda</option>
+                <option value="Consolidación de Tarjeta">Consolidación de Tarjeta</option>
+                <option value="Consumo Pre-aprobado">Consumo Pre-aprobado</option>
+                <option value="Bloqueado por Riesgo">Bloqueado por Riesgo</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="loadLeads()">Filtrar</button>
+            </div>
+            <div style="max-height:500px; overflow-y:auto;">
+              <table>
+                <thead><tr><th>#</th><th>ID Cliente</th><th>AI Score</th><th>Prioridad</th><th>Oferta Sugerida</th><th>Acción</th></tr></thead>
+                <tbody id="leadsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="clientPanel">
+            <h3>Score Breakdown (SHAP Real) <span id="selClientId" class="badge b-alta">—</span></h3>
+            <div id="clientSummary" style="font-size:13.5px; margin-bottom:10px;">Selecciona un cliente de la tabla para ver su explicación SHAP.</div>
+            <canvas id="chartShap" height="190"></canvas>
+            <div id="clientScript" style="margin-top:12px; padding:10px 12px; background:var(--primary-soft); border-radius:8px; font-size:13px;"></div>
+            <div id="clientKv" class="kv-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: DISTRIBUCIÓN DE LEADS & EXCEL -->
+      <div id="view-distribucion" class="view">
+        <div class="grid-split">
+          <div class="card">
+            <h3>Configurar Campaña y Distribución de Leads</h3>
+            <div class="controls-row">
+              <div style="flex:1; min-width:140px;">
+                <label style="font-size:12px; color:var(--muted); display:block;">Cantidad de Leads</label>
+                <input type="number" id="distN" value="10000" min="50" max="68248" step="500" style="width:100%;" />
+              </div>
+              <div style="flex:1.4; min-width:180px;">
+                <label style="font-size:12px; color:var(--muted); display:block;">Método de Distribución</label>
+                <select id="distMethod" style="width:100%;">
+                  <option value="prioridad">Por Prioridad Equilibrada (Recomendado)</option>
+                  <option value="equitativo">Equitativo (Top orden secuencial)</option>
+                  <option value="oferta">Por Segmento de Oferta Comercial</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px; color:var(--muted); display:block;">Asesores Participantes (separados por coma)</label>
+              <input type="text" id="distAdvisors" value="Ana Torres, Carlos Ruiz, Luis Vega, María Díaz, Jorge Soto" style="width:100%;" />
+            </div>
+            <div class="controls-row">
+              <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" id="distRisk" checked /> Excluir clientes bloqueados por riesgo SBS
+              </label>
+            </div>
+            <div class="controls-row">
+              <button class="btn btn-primary" onclick="runDistribute()">Vista Previa de Asignación</button>
+              <button class="btn btn-green" onclick="downloadExcel()">⬇️ Descargar Excel (.xlsx) Consolidado + Por Asesor</button>
+            </div>
+
+            <div style="margin-top:16px;">
+              <table>
+                <thead><tr><th>Asesor</th><th>Total Leads</th><th>Alta</th><th>Media</th><th>Baja</th><th>Desembolsos Esp.</th></tr></thead>
+                <tbody id="distTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Carga Equilibrada por Asesor</h3>
+            <canvas id="chartDist" height="240"></canvas>
+            <p style="font-size:12.5px; color:var(--muted); margin-top:12px;">
+              El archivo Excel generado incluye una hoja de <strong>Resumen_Campana</strong>, el <strong>Consolidado_Leads</strong> y una hoja individual lista para entregar a cada asesor.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: COPILOTO IA -->
+      <div id="view-copiloto" class="view">
+        <div class="card" style="max-width:860px;">
+          <h3>✨ Copiloto Comercial IA (Consultas sobre la Cartera Activa)</h3>
+          <div class="controls-row">
+            <span class="chip" onclick="askChip('¿Cuántos clientes superan el 50% de probabilidad?')">¿Cuántos superan 50%?</span>
+            <span class="chip" onclick="askChip('Si llamo a 5,000 clientes, ¿cuántos desembolsos espero?')">Simular 5,000 llamadas</span>
+            <span class="chip" onclick="askChip('¿Qué características predominan en el Top 10%?')">Perfil del Top 10%</span>
+            <span class="chip" onclick="askChip('¿Cuál es la distribución por segmento de oferta?')">Resumen por oferta</span>
+          </div>
+          <div id="chatBox" class="chat-box">
+            <div class="msg msg-bot">Hola, soy el Copiloto de <strong>SmartCredit</strong>. Pregúntame sobre los clientes priorizados, simulaciones de llamadas o segmentos de oferta de la cartera activa.</div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <input type="text" id="chatInput" placeholder="Escribe tu consulta comercial..." style="flex:1;" onkeyup="if(event.key==='Enter') sendChat()" />
+            <button class="btn btn-primary" onclick="sendChat()">Consultar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+let OVERVIEW = null;
+let chartGains = null, chartSegments = null, chartShap = null, chartDist = null;
+
+function showView(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+async function initAll() {
+  const res = await fetch('/api/overview');
+  OVERVIEW = await res.json();
+
+  const badge = document.getElementById('sourceBadge');
+  badge.textContent = OVERVIEW.source_name;
+  badge.className = 'source-pill' + (OVERVIEW.is_live ? ' live' : '');
+
+  document.getElementById('kpiTotal').textContent = OVERVIEW.total_clients.toLocaleString();
+  document.getElementById('kpiBlocked').textContent = `${OVERVIEW.risk_blocked_count.toLocaleString()} bloqueados por riesgo SBS`;
+  document.getElementById('kpiHigh').textContent = OVERVIEW.high_priority_count.toLocaleString();
+  document.getElementById('kpiAvg').textContent = OVERVIEW.avg_prob + '%';
+  document.getElementById('kpiExp').textContent = OVERVIEW.expected_disbursements_total.toLocaleString();
+
+  renderOverviewCharts();
+  updateSim();
+  await loadLeads();
+  await runDistribute();
+}
+
+function updateSim() {
+  if (!OVERVIEW) return;
+  const pct = parseInt(document.getElementById('simSlider').value);
+  const idx = (pct / 5) - 1;
+  const calls = Math.round(OVERVIEW.total_clients * (pct / 100));
+  const gainPct = OVERVIEW.gains_curve.model[idx] || 0;
+  const expDisb = Math.round(OVERVIEW.expected_disbursements_total * (gainPct / 100));
+  document.getElementById('simPctLabel').textContent = pct + '%';
+  document.getElementById('simCallsLabel').textContent = calls.toLocaleString();
+  document.getElementById('simExpLabel').textContent = expDisb.toLocaleString() + ' desembolsos esperados';
+  document.getElementById('simGainLabel').textContent = gainPct + '%';
+}
+
+function renderOverviewCharts() {
+  const gCtx = document.getElementById('chartGains');
+  if (chartGains) chartGains.destroy();
+  chartGains = new Chart(gCtx, {
+    type: 'line',
+    data: {
+      labels: OVERVIEW.gains_curve.pct.map(p => p + '%'),
+      datasets: [
+        { label: 'Modelo SmartCredit (IA)', data: OVERVIEW.gains_curve.model, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.3 },
+        { label: 'Llamar al Azar', data: OVERVIEW.gains_curve.random, borderColor: '#94a3b8', borderDash: [5, 5], tension: 0 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { title: { display: true, text: '% Demanda Capturada' } } } }
+  });
+
+  const sCtx = document.getElementById('chartSegments');
+  if (chartSegments) chartSegments.destroy();
+  const labels = Object.keys(OVERVIEW.segment_counts);
+  const vals = Object.values(OVERVIEW.segment_counts);
+  chartSegments = new Chart(sCtx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'Clientes', data: vals, backgroundColor: ['#2563eb', '#16a34a', '#d97706', '#dc2626'], borderRadius: 6 }]
+    },
+    options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+  });
+}
+
+async function loadLeads() {
+  const q = encodeURIComponent(document.getElementById('searchId').value);
+  const p = encodeURIComponent(document.getElementById('filterPrio').value);
+  const s = encodeURIComponent(document.getElementById('filterSeg').value);
+  const res = await fetch(`/api/leads?q=${q}&prioridad=${p}&segmento=${s}&limit=80`);
+  const data = await res.json();
+  const tb = document.getElementById('leadsTbody');
+  tb.innerHTML = '';
+  data.leads.forEach((r, i) => {
+    const bClass = r.prioridad === 'Alta' ? 'b-alta' : (r.prioridad === 'Media' ? 'b-media' : 'b-baja');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.rank}</td>
+      <td><strong>${r.id}</strong></td>
+      <td><span class="badge ${bClass}">${r.prob}%</span></td>
+      <td>${r.prioridad}</td>
+      <td>${r.oferta}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="selectClient('${r.id}')">Ver SHAP</button></td>
+    `;
+    tb.appendChild(tr);
+    if (i === 0) selectClient(r.id);
+  });
+}
+
+async function selectClient(id) {
+  const res = await fetch(`/api/client/${id}`);
+  const d = await res.json();
+  document.getElementById('selClientId').textContent = `${d.id} · ${d.prob}%`;
+  document.getElementById('clientSummary').innerHTML =
+    `Ranking <strong>#${d.rank.toLocaleString()}</strong> · Oferta: <strong>${d.oferta}</strong> · Riesgo SBS: <strong>${d.riesgo_apto ? '✅ Apto' : '⛔ Bloqueado'}</strong>`;
+  document.getElementById('clientScript').innerHTML = `<strong>🎯 Siguiente Acción Recomendada:</strong> ${d.script}`;
+
+  const pr = d.profile;
+  document.getElementById('clientKv').innerHTML = `
+    <div class="kv-item"><span>Ingreso Mensual</span><strong>S/ ${pr.ingreso ?? 'N/A'}</strong></div>
+    <div class="kv-item"><span>Share of Wallet (Banco)</span><strong>${pr.sow_ent ?? 'N/A'}%</strong></div>
+    <div class="kv-item"><span>Entidades Consumo (3m)</span><strong>${pr.nro_ent_3m ?? 'N/A'}</strong></div>
+    <div class="kv-item"><span>Uso Tarjetas Sistema</span><strong>S/ ${pr.uso_tarj ?? 'N/A'}</strong></div>
+  `;
+
+  const ctx = document.getElementById('chartShap');
+  if (chartShap) chartShap.destroy();
+  chartShap = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: d.shap_factors.map(f => `${f.feature} (${f.value})`),
+      datasets: [{
+        label: 'Contribución SHAP',
+        data: d.shap_factors.map(f => f.impact),
+        backgroundColor: d.shap_factors.map(f => f.impact >= 0 ? '#16a34a' : '#dc2626'),
+        borderRadius: 5,
+      }]
+    },
+    options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+  });
+}
+
+async function runDistribute() {
+  const n_leads = parseInt(document.getElementById('distN').value) || 10000;
+  const method = document.getElementById('distMethod').value;
+  const advisors = document.getElementById('distAdvisors').value.split(',').map(s => s.trim()).filter(Boolean);
+  const exclude_risk = document.getElementById('distRisk').checked;
+
+  const res = await fetch('/api/distribute', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ n_leads, method, advisors, exclude_risk }),
+  });
+  const data = await res.json();
+  const tb = document.getElementById('distTbody');
+  tb.innerHTML = '';
+  data.summary.forEach(s => {
+    tb.innerHTML += `<tr><td><strong>${s.asesor}</strong></td><td>${s.total.toLocaleString()}</td><td><span class="badge b-alta">${s.alta}</span></td><td><span class="badge b-media">${s.media}</span></td><td>${s.baja}</td><td><strong>${s.desembolsos_esp}</strong></td></tr>`;
+  });
+
+  const ctx = document.getElementById('chartDist');
+  if (chartDist) chartDist.destroy();
+  chartDist = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.summary.map(s => s.asesor),
+      datasets: [
+        { label: 'Alta', data: data.summary.map(s => s.alta), backgroundColor: '#16a34a' },
+        { label: 'Media', data: data.summary.map(s => s.media), backgroundColor: '#f59e0b' },
+        { label: 'Baja', data: data.summary.map(s => s.baja), backgroundColor: '#94a3b8' },
+      ]
+    },
+    options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true } }, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+function downloadExcel() {
+  const n_leads = parseInt(document.getElementById('distN').value) || 10000;
+  const method = encodeURIComponent(document.getElementById('distMethod').value);
+  const advisors = encodeURIComponent(document.getElementById('distAdvisors').value);
+  const exclude_risk = document.getElementById('distRisk').checked;
+  window.location.href = `/api/export_excel?n_leads=${n_leads}&method=${method}&advisors=${advisors}&exclude_risk=${exclude_risk}`;
+}
+
+async function uploadCSV() {
+  const inp = document.getElementById('csvFile');
+  if (!inp.files.length) { alert('Selecciona primero un archivo .csv'); return; }
+  const st = document.getElementById('uploadStatus');
+  st.textContent = 'Procesando y ejecutando LightGBM en vivo...';
+  const fd = new FormData();
+  fd.append('file', inp.files[0]);
+  const res = await fetch('/api/score', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!res.ok) { st.textContent = 'Error: ' + data.error; return; }
+  st.textContent = `✓ ${data.rows.toLocaleString()} clientes puntuados.`;
+  await initAll();
+}
+
+async function resetPortfolio() {
+  document.getElementById('uploadStatus').textContent = 'Restaurando corte oficial...';
+  await fetch('/api/reset', { method: 'POST' });
+  document.getElementById('uploadStatus').textContent = '';
+  await initAll();
+}
+
+function askChip(txt) {
+  document.getElementById('chatInput').value = txt;
+  sendChat();
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  const box = document.getElementById('chatBox');
+  box.innerHTML += `<div class="msg msg-user">${q}</div>`;
+  const res = await fetch('/api/copilot', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q })
+  });
+  const data = await res.json();
+  box.innerHTML += `<div class="msg msg-bot">${data.answer}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+initAll();
+</script>
+</body>
+</html>
