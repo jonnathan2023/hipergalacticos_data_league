@@ -51,34 +51,34 @@ Implementado en [src/entity_resolver.py](../src/entity_resolver.py) y [src/valid
 
 ---
 
-## 2. Fases que Seguimos y Qué Falta por Hacer
+## 2. Fases Ejecutadas y Resultados Finales (Fases 1, 2 y 3)
 
-### Fase 1 — Higiene, Señales Oro y Nuevas Features (sobre CV Dual `Jun + Ago`)
-*(Validar en bloques rápidos con LightGBM + bootstrap pareado; cada bloque debe mejorar el promedio `Dual (Jun+Ago)` sin empeorar ninguno más allá del ruido.)*
-- [ ] **1.1 Bloque Higiene + Perfil de Enlace (`INGRESO_CHANGED`):**
-  - Corregir `/ 100.0` en `RCC_GROWTH_AMT` (XGB).
-  - Activar `NIVEL_EDUCATIVO` y `PEOR_CALIFICACION_RCC_ULT12M` como categóricas nativas.
-  - Agregar **`INGRESO_CHANGED`**, **`DELTA_1M_INGRESO`**, **`RATIO_1M_INGRESO`**, **`DEMO_CHANGED`** y densidad de colisión (`PROFILE_BUCKET_COUNT`, `IS_AT_CAP_COLLISION`) usando el enlazador 1-a-1 limpio.
-  - Barrido de `july_weight ∈ {0.0, 0.35, 0.70, 1.0}` validado en `Jun + Ago`.
-- [ ] **1.2 Decodificación de `dia_origen` (`k/31`) vs `floor()`:**
-  - Extraer `dia_origen = dias_mes_FECHA - round((x % 1) * 31)` (más componentes cíclicos `sin/cos` / distancia a quincena y fin de mes) y validar A/B en `Jun (30d) + Ago (31d)` y chequeo adversarial `Ago vs Sep`.
-- [ ] **1.3 Trayectoria de saldo + Amortización teórica + Eventos de panel:**
-  - Reconstruir tramos (`t-2..t-5`, `6..11`, `12..23`) desde `m6/m12/m24` escalando por meses activos reales (`ANTIGUEDAD_PRIMER_DESEM_ENT`), más `S(t-6)` encadenado en historial continuo.
-  - Calcular amortización teórica francesa vs `AVANCE_MONTO_MAX` (residuo de prepago/refinanciación).
-  - Detectar eventos de desembolso reciente en panel (reset de `MESES_VIG_CREORI_MIN`, saltos en `NRO_DESEMBOLSOS_ENT_ULT60M`, `NRO_CREDITOS_ACTUAL_ENT`) y lags de ventana fija `<= 3m` (`lag2`/`lag3` validados en `Ago`).
-- [ ] **1.4 Modelo unificado con `May` + `lag-dropout` (15%)** para evitar la caída en `Unseen` (`has_lag1 = 0`).
+### Fase 1 — Higiene, Señales Oro y Ablaciones Duales ([src/features_fase1.py](../src/features_fase1.py), [src/run_fase1_ablations.py](../src/run_fase1_ablations.py))
+- [x] **1.1 Bloque Higiene + Perfil de Enlace (`E1`, `118` cols — GANADOR):**
+  - Categóricas completas activadas (`NIVEL_EDUCATIVO`, `PEOR_CALIFICACION_RCC_ULT12M`), bug `/ 100.0` corregido en XGBoost y señales `INGRESO_CHANGED`, `ABS_DELTA_1M_INGRESO`, `INGRESO_UP_FLAG`, `LINK_SCORE`, `RATIO_1M_INGRESO` y `lag-dropout = 0.15`.
+  - **Resultado en un solo LightGBM (`Dual CV`):** **`Dual = 0.72432` | `Ago = 0.72751` (`+0.00231`, `p=0.000` vs `E0`) | `Jun = 0.72113` (`+0.00294`, `p=0.000` vs `E0`)**, superando ya al ensamble completo de Fase 0 (`p=0.007` en Ago, `p=0.000` en Jun).
+  - Barrido de `july_weight`: **`1.0` (`0.72432`)** superó a `0.70` (`0.72398`), `0.35` (`0.72368`) y `0.0` (`0.72167`).
+  - `lag-dropout = 0.15` (`0.72432`) superó a `0.0` (`0.72402`, sobre todo en `Unseen` Jun).
+- [x] **1.2–1.3 Ablaciones descartadas con evidencia en `Jun + Ago`:**
+  - `E2 (+DiaOrigen_k31)`: `Ago=0.72762`, pero cayó en `Jun=0.72057` (`Dual=0.72409`, `p=0.960`). Descartado.
+  - `E3 (+Trayec_AmortFranc)` (`Dual=0.72379`) y prueba compacta `E1_+Clean1M_Amort` (`Dual=0.72393`, `Ago=0.72742`, `Jun=0.72043`). Descartados frente a `E1` limpio.
+  - `E4 (+Eventos_Panel3M / lag2)`: hundió `Ago=0.72321` (`-0.00413`, `p=1.000`) porque `HAS_LAG2` solo existía en Julio (`28.4%`) dentro de `May–Jul`, actuando como detector de Julio. Descartado.
 
-### Fase 2 — Diversidad Real de Familias (romper correlación `0.98–0.99`)
-- [ ] **2.1 LGBM Principal unificado (`lag-dropout`)** + **LGBM/XGB Ranking (`lambdarank` / `rank:pairwise` agrupado por `FECHA`)** o `linear_tree` / `extra_trees`.
-- [ ] **2.2 CatBoost optimizado** (`one_hot_max_size=16`, categóricas nativas completas) con las features finales de Fase 1.
-- [ ] **2.3 XGBoost Main + Lag1** con bug corregido y early stopping agrupado en Union-Find.
-- [ ] **2.4 MLP Tabular (5–10 semillas):** `QuantileTransformer(normal)` + indicadores de nulo por bloque + **Entity Embeddings** para categóricas + `LayerNorm` + `Dropout` + early stopping en el fold disjunto *(evaluando si instalar PyTorch en entorno o `sklearn`/ONNX según velocidad)*.
-- [ ] **2.5 Logit WoE monotónico compacto (`< 40` variables):** entra **solo si** logra aporte marginal positivo en el OOF Dual.
+### Fase 2 — Diversidad Real de Familias ([src/probe_fase2_diversity.py](../src/probe_fase2_diversity.py), [src/train_fase2_oof.py](../src/train_fase2_oof.py))
+- [x] **Sonda y entrenamiento completo de 7 paradigmas sobre `E1` + `15% lag-dropout`:**
+  - **`lgbm_main` (2 seeds):** `Dual=0.72435` (`Ago=0.72775` | `Jun=0.72095`)
+  - **`lgbm_et` (`extra_trees`):** `Dual=0.72354` (`Ago=0.72689` | `Jun=0.72019`)
+  - **`cb_e1` (CatBoost `one_hot_max_size=16`):** `Dual=0.72351` (`Ago=0.72688` | `Jun=0.72014`)
+  - **`lgbm_linear` (`linear_tree`):** `Dual=0.72230` (`Ago=0.72596` | `Jun=0.71863`)
+  - **`xgb_e1` (`enable_categorical=True`, #1 en `Unseen`):** `Dual=0.72222` (`Ago=0.72573`, `Uns=0.69845` | `Jun=0.71871`, `Uns=0.70478`)
+  - **`mlp_e1_v2` (2 seeds `(256,128,64)`):** `Dual=0.71749` (`Ago=0.72062` | `Jun=0.71435`), con correlación Spearman de **`0.95382`** vs `lgbm_main`.
+  - *Descartados:* `LGBM_LambdaRank` (`Ago=0.70404`, NDCG@10 trunca el ranking global) y `compact_spline` (`Ago=0.71977`, peso `0.0` automático en Fase 3A).
 
-### Fase 3 — Calibración por Régimen, Test `β (y_{t-1})` y Entrega Final (`Sep`)
-- [ ] **3.1 Calibración y Blend / Meta-modelo por régimen (`has_lag1 == 1` vs `has_lag1 == 0`):**
-  - Optimizar pesos en `logit` sobre OOF concatenado `Jun + Ago` con calibración isotónica o Platt por régimen (y comparar contra meta-logística `<= 8` parámetros con interacción `has_lag1 * logit`).
-- [ ] **3.2 Prueba controlada de `β` sobre `y_{t-1}`:**
-  - Ajustar único escalar `β` (o por régimen) sobre el score base exclusivamente en los pares limpios (`May→Jun` y `Jun→Jul`); mantener solo si suma mejora clara fuera de ruido.
-- [ ] **3.3 Entrenamiento final `May–Ago → Sep` (`prueba.csv`):**
-  - Peso óptimo de Julio confirmado, recencia en Agosto (`1.0–1.25` validada), iteraciones `OOF × ~1.10–1.15`, `5–10` semillas y validación integral contra `plantilla_envio.csv`.
+### Fase 3 — Calibración por Régimen, Test `β (y_{t-1})` y Entregas Finales ([src/run_fase3_and_submit.py](../src/run_fase3_and_submit.py))
+- [x] **3.1 Selección estricta `Nested 5-Fold GroupKFold` (`Jun + Ago`):**
+  - Ganó **`regime_aligned`** (`Dual=0.72527` | **`Ago=0.72865`** | **`Jun=0.72189`**), superando a `lgbm_main` en **`+0.00091` Ago (`p=0.000`)** y **`+0.00093` Jun (`p=0.000`)**, y superando al baseline Fase 0 de Daniel en **`+0.00214` Ago** (`0.72651 → 0.72865`) y **`+0.00317` Jun** (`0.71872 → 0.72189`).
+  - Pesos `Recurring`: `40.1% lgbm_main + 30.5% cb_e1 + 18.2% lgbm_et + 7.5% mlp_e1_v2 + 3.6% xgb_e1`.
+  - Pesos `Unseen`: `56.7% xgb_e1 + 30.8% lgbm_main + 7.7% mlp_e1_v2 + 4.9% lgbm_linear`.
+- [x] **3.2–3.3 Entrenamiento final `May–Ago → Sep` multi-semilla y envíos validados:**
+  - [submissions/submission.csv](../submissions/submission.csv) (idéntico a `submission_fase3_clean.csv`): ensamble puro `regime_aligned` (`68,248` filas válidas, `mean=0.1772`, `max=0.9336`, Spearman `0.99370` vs envío previo respaldado en `submission_daniel_baseline.csv`).
+  - [submissions/submission_fase3_beta.csv](../submissions/submission_fase3_beta.csv): añade `β = 0.20` sobre `y_Aug` limpio (`85.89%` de `Sep` vinculados a `Aug`, media `0.1321`, alineada con `May→Jun=0.1243` y `Jun→Jul=0.1220`, donde `β=0.25` aportó `+0.00056` en ambos cortes).
