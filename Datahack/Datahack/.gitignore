@@ -1,0 +1,7 @@
+# Datos pesados (no subir a GitHub: entrenamiento.csv pesa más de 100 MB)
+data/
+outputs/
+
+# Python
+__pycache__/
+*.pyc
