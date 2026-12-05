@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de Crédito · Plataforma Comercial</title>
+<!--__LIBS__-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!--__FIN_LIBS__-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0B0E14;--card:#141925;--card2:#1B2130;--line:#262E40;--txt:#E8ECF3;--mut:#8E98AB;--acc:#7C5CFF;--g:#40C057;--y:#F5B700;--r:#FA5252;--b:#4DABF7}
+body{font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-width:1200px}
+.wrap{max-width:1480px;margin:0 auto;padding:16px 18px 26px}
+b{font-weight:700}
+/* cabecera */
+.top{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#221A4D 0%,#141A2A 55%,#10283A 100%);
+     border:1px solid #2D3350;border-radius:18px;padding:14px 20px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#7C5CFF,#22B8CF);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 6px 18px rgba(124,92,255,.35)}
+.top h1{font-size:21px;font-weight:800}
+.top p{color:var(--mut);font-size:12.5px;margin-top:3px}
+.acts{display:flex;gap:10px;align-items:center}
+.pill{font-size:12px;padding:7px 12px;border-radius:999px;background:#20273A;border:1px solid #333C55;color:#C9D1DE;white-space:nowrap}
+.live{display:flex;align-items:center;gap:7px;color:#8CE99A;background:#13271C;border-color:#24543A}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--g);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(64,192,87,.7)}70%{box-shadow:0 0 0 9px rgba(64,192,87,0)}100%{box-shadow:0 0 0 0 rgba(64,192,87,0)}}
+.btn{border:0;border-radius:11px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;color:#fff;transition:transform .12s,filter .12s;white-space:nowrap;font-family:inherit}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.btn.main{background:linear-gradient(135deg,#7C5CFF,#5B3FE0);box-shadow:0 6px 16px rgba(124,92,255,.35)}
+.btn.xls{background:linear-gradient(135deg,#2F9E44,#237A35);box-shadow:0 6px 16px rgba(47,158,68,.3)}
+.btn.sm{padding:8px 12px;font-size:12.5px;background:#2A3247}
+/* pestañas + barra global */
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px}
+.tab{border:0;background:transparent;color:#AEB7C7;font-weight:700;font-size:13.5px;padding:9px 16px;border-radius:10px;cursor:pointer;font-family:inherit;transition:background .15s,color .15s}
+.tab:hover{color:#fff}
+.tab.on{background:linear-gradient(135deg,#7C5CFF,#5B3FE0);color:#fff;box-shadow:0 4px 12px rgba(124,92,255,.35)}
+.glob{flex:1;max-width:620px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 16px}
+.glob label{display:flex;justify-content:space-between;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.glob label b{color:var(--txt);font-size:14px;text-transform:none;letter-spacing:0}
+.glob input{width:100%;accent-color:var(--acc);margin-top:6px}
+.page{display:none;animation:fade .35s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* tarjetas */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.kpi .l{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+.kpi .v{font-size:27px;font-weight:800;margin-top:3px}
+.kpi .s{color:var(--mut);font-size:12px;margin-top:1px}
+.kpi .s b{color:#8CE99A}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 17px;min-width:0}
+.card h3{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 span{color:var(--mut);font-weight:500;font-size:12px}
+.card .sub{color:var(--mut);font-size:12.5px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:12px}
+.g2b{display:grid;grid-template-columns:330px 1fr;gap:12px;margin-bottom:12px}
+.g2c{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#C9D1DE;margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.note{color:#7E8899;font-size:11.5px;margin-top:10px;line-height:1.5}
+/* 100 llamadas */
+.waf{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.wbox h4{font-size:13.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.wbox h4 big{font-size:30px;font-weight:800}
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:11px 7px;padding-top:6px}
+.pp{aspect-ratio:1.15;border-radius:50% 50% 40% 40%;background:#262E40;position:relative;transition:background .35s,transform .35s}
+.pp:before{content:"";position:absolute;left:50%;top:-40%;width:42%;height:42%;transform:translateX(-50%);border-radius:50%;background:inherit}
+.pp.on{transform:scale(1.06)}
+.wtxt{font-size:12.5px;color:#C9D1DE;margin-top:10px;line-height:1.5}
+.big3{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;background:linear-gradient(90deg,#221C44,#13283A);border:1px solid #3A3570;border-radius:12px;padding:10px;font-size:13.5px}
+.big3 b{font-size:22px;color:#8CE99A}
+/* barras comparativas */
+.cmp{display:flex;flex-direction:column;gap:11px;margin-top:6px}
+.cr{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center;font-size:13px}
+.ct{height:24px;background:#222939;border-radius:7px;overflow:hidden}
+.ct i{display:block;height:100%;width:0;border-radius:7px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.cr .v{text-align:right;font-weight:800;font-size:15px}
+/* calculadora */
+.calc{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.calc input{flex:1;background:var(--card2);border:1px solid #3A4360;color:var(--txt);border-radius:10px;padding:10px 12px;font-size:20px;font-weight:800;font-family:inherit}
+.calc small{color:var(--mut);font-size:12px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rb{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--card2)}
+.rb.m{border-color:#3A3570;background:#1C1A38}
+.rb .t{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.rb .n{font-size:24px;font-weight:800;margin:4px 0}
+.rb .d{font-size:12px;color:#C9D1DE;line-height:1.5}
+.save{margin-top:10px;background:#13271C;border:1px solid #24543A;color:#B2F2BB;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
+.inl{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin-top:10px}
+.inl input{width:80px;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:7px;padding:4px 7px;font-weight:700;font-family:inherit}
+/* bandas */
+.bandk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bk{border-radius:12px;padding:12px;color:#0B0E14}
+.bk .n{font-size:24px;font-weight:800}
+.bk small{font-size:12px;font-weight:600}
+/* asignación */
+.ctrl{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;margin-bottom:12px;align-items:stretch}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.c label{display:flex;justify-content:space-between;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.c input[type=number]{width:100%;margin-top:6px;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:8px;padding:6px 8px;font-size:14px;font-weight:700}
+.c a{color:#B197FC;font-size:12px;cursor:pointer}
+.seg{display:flex;gap:8px;margin-top:7px}
+.seg button{flex:1;text-align:left;background:var(--card2);border:1px solid #333C50;color:#C9D1DE;border-radius:10px;padding:7px 10px;cursor:pointer;font-family:inherit}
+.seg button b{display:block;font-size:13px;color:var(--txt)}
+.seg button small{font-size:11.5px;color:var(--mut)}
+.seg button.on{border-color:#7C5CFF;background:#221C44;box-shadow:0 0 0 1px #7C5CFF}
+.cbtn{display:flex;flex-direction:column;gap:8px;justify-content:center}
+#nombresBox{display:none;margin-bottom:12px}
+#nombresBox textarea{width:100%;height:90px;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:10px;padding:8px;font-family:inherit}
+.team{display:flex;flex-direction:column;gap:7px;max-height:470px;overflow:auto;padding-right:3px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid #283044;border-radius:12px;padding:8px 10px;cursor:pointer;transition:transform .15s,border-color .15s;animation:up .4s ease both}
+.row:hover,.row.sel{transform:translateX(3px);border-color:#7C5CFF}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;color:#fff;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.av.mini{width:22px;height:22px;font-size:9.5px}
+.av.xl{width:52px;height:52px;font-size:17px}
+.who{flex:1;min-width:0}
+.who b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--mut);font-size:11.5px}
+.load{height:5px;background:#2A3244;border-radius:4px;margin-top:5px;overflow:hidden;display:flex}
+.load i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.cnt{font-weight:800;font-size:15px;background:#262E40;border-radius:8px;padding:4px 9px;min-width:54px;text-align:center}
+.row.na{background:#2A1A1E;border-color:#5C2B33;margin-top:8px}
+.row.na .cnt{background:#4A2229;color:#FFC9C9}
+.ofrow{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:10px;font-size:12.5px;padding:3px 0}
+.ofrow .nm{color:#C9D1DE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oftrack{height:18px;background:#222939;border-radius:6px;overflow:hidden;display:flex}
+.oftrack i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.ofrow .v{text-align:right;color:var(--mut)}
+.tog{display:flex;gap:6px}
+.tog button{background:#1B2130;border:1px solid #333C50;color:#C9D1DE;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.tog button.on{background:#7C5CFF;border-color:#7C5CFF;color:#fff}
+.tbl{max-height:420px;overflow:auto;border-radius:10px;border:1px solid #232B3C;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{position:sticky;top:0;background:#1B2130;color:var(--mut);font-weight:600;text-align:left;padding:8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;z-index:1}
+td{padding:7px 8px;border-top:1px solid #1F2636;white-space:nowrap}
+td.rz{white-space:normal;color:#AEB7C7;font-size:12px;min-width:200px}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#182030}
+.pb{display:flex;align-items:center;gap:7px}
+.pbar{height:7px;border-radius:4px;background:linear-gradient(90deg,#7C5CFF,#22B8CF)}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;color:#0B0E14;white-space:nowrap}
+.search{background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:8px;padding:6px 10px;font-size:12.5px;width:230px;font-family:inherit}
+.edited{color:#FFC078;font-size:11.5px;margin-left:6px}
+/* ficha */
+.fx{display:grid;grid-template-columns:1fr 1.1fr;gap:12px}
+.fh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.fh .id{font-size:24px;font-weight:800}
+.fh small{color:var(--mut);font-size:12.5px}
+.prob{height:12px;background:#222939;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.prob div{height:100%;background:linear-gradient(90deg,#7C5CFF,#22B8CF);transition:width .6s}
+.fprob{font-size:13px;color:#C9D1DE;background:#1B2130;border-radius:10px;padding:9px 12px;margin-bottom:10px;line-height:1.5}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.why{background:#1B2130;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#C9D1DE;margin-bottom:10px;line-height:1.55}
+.mets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.met{background:#1B2130;border:1px solid #283044;border-radius:10px;padding:8px 11px}
+.met small{color:#8E98AB;font-size:11px;display:block}
+.met b{font-size:16px}
+.f label{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px}
+.f select,.f textarea{width:100%;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:8px;padding:8px;font-size:13px;font-family:inherit}
+.f textarea{height:60px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #333C50;background:#1B2130;color:#C9D1DE;border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{color:#fff;border-color:var(--cc);box-shadow:0 0 0 1px var(--cc);background:#20263A}
+.fbtns{display:flex;gap:8px;margin-top:12px}
+.fbtns .btn{flex:1}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.nav a{color:#B197FC;font-size:13px;cursor:pointer;font-weight:600}
+.shr{display:grid;grid-template-columns:1fr 150px 54px;gap:10px;align-items:center;font-size:12.5px;margin:7px 0}
+.shr .lb{color:#C9D1DE;line-height:1.3}
+.shr .lb small{color:#8E98AB}
+.dv{display:flex;height:14px}
+.dv .ng,.dv .ps{flex:1;display:flex}
+.dv .ng{justify-content:flex-end;border-right:1px solid #4A5468}
+.dv i{display:block;height:100%;width:0;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.shr .im{text-align:right;font-weight:800}
+.badge{background:#13271C;color:#8CE99A;border:1px solid #24543A;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.stp{display:flex;gap:10px;align-items:flex-start;background:#1B2130;border-radius:11px;padding:9px 11px}
+.stp .n{width:24px;height:24px;border-radius:50%;background:#7C5CFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.stp>div>b{font-size:13px;display:block}
+.stp small{color:#AEB7C7;font-size:12px;line-height:1.45}
+.g3x{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;align-items:start}
+.filt{display:flex;gap:8px;margin:8px 0 4px}
+.filt select{background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:8px;padding:6px 8px;font-size:12.5px;font-family:inherit}
+.filt .search{flex:1;width:auto}
+.ppill{background:#13271C;color:#8CE99A;border:1px solid #24543A;border-radius:999px;padding:2px 9px;font-weight:800;font-size:12px}
+.vbtn{background:#1B2130;border:1px solid #3A4360;color:#E8ECF3;border-radius:8px;padding:5px 11px;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+.vbtn:hover,tr.sel .vbtn{background:#7C5CFF;border-color:#7C5CFF}
+#lp tr.sel td{background:#221C44}
+.acc{background:linear-gradient(90deg,#221C44,#13283A);border:1px solid #3A3570;border-radius:11px;padding:10px 12px;font-size:13px;line-height:1.5;margin:10px 0}
+.fhd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.fhd .id{font-size:22px;font-weight:800}
+.fsec{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px}
+.mets4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mets4 .met b{font-size:14px}
+.resb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rbtn{border:1px solid #333C50;background:#1B2130;color:#E8ECF3;border-radius:11px;padding:10px 6px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;transition:transform .12s,background .15s}
+.rbtn:hover{transform:translateY(-1px)}
+.rbtn.on{background:var(--cc);border-color:var(--cc);color:#0B0E14}
+.fb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;background:#13271C;border:1px solid #24543A;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#B2F2BB}
+.cfg{display:grid;grid-template-columns:1fr 1.6fr;gap:10px 12px}
+.fld label{display:block;color:var(--mut);font-size:12px;margin-bottom:5px}
+.fld input,.fld select{width:100%;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:9px;padding:9px 11px;font-size:14px;font-family:inherit}
+.fld.full{grid-column:1/-1}
+.chk{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:#C9D1DE}
+.chk{cursor:pointer}.chk input{accent-color:var(--acc);width:17px;height:17px;cursor:pointer}
+.btnrow{display:flex;gap:12px;margin:16px 0 10px;justify-content:center}
+.btnrow .btn{flex:1;max-width:260px;padding:12px 16px;font-size:14px;text-align:center}
+.at td{padding:9px 8px;font-size:13px}
+.at tbody tr.sel td{background:#221C44}
+.num{display:inline-block;min-width:30px;text-align:center;border-radius:999px;padding:2px 8px;font-weight:800;font-size:12px;color:#0B0E14}
+.vbars{display:flex;align-items:flex-end;gap:14px;height:300px;padding:10px 4px 0;border-bottom:1px solid #333C50;position:relative}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;cursor:pointer;min-width:0}
+.vb .stk{width:70%;max-width:70px;display:flex;flex-direction:column-reverse;border-radius:8px 8px 0 0;overflow:hidden;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.vb .stk i{display:flex;width:100%;align-items:center;justify-content:center}
+.vb .stk i span{font-size:12px;font-weight:800;color:#0B0E14;font-style:normal}
+.vb .tv{text-align:center;line-height:1.25}
+.vb .tv{font-size:12px;font-weight:800;margin-bottom:4px}
+.vb:hover .stk{filter:brightness(1.15)}
+.vlab{display:flex;gap:14px;padding:6px 4px 0}
+.vlab div{flex:1;text-align:center;font-size:11.5px;color:#C9D1DE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ficha .fhd .id{font-size:36px}
+#ficha .sub{font-size:16px}
+#ficha .acc{font-size:18.5px;padding:16px 18px}
+#ficha .fsec{font-size:16px;margin:22px 0 10px}
+#ficha .met{padding:14px 16px}
+#ficha .met small{font-size:14.5px}
+#ficha .met b{font-size:25px;display:block;margin:4px 0}
+#ficha .rbtn{font-size:17px;padding:17px 8px}
+#ficha .fb{font-size:16px;padding:15px 17px}
+#ficha .fb .btn{font-size:15.5px}
+#ficha .fhd .tag{font-size:14px;padding:4px 12px}
+#ficha .prob{height:16px}
+#ficha .mets4,#ficha .resb{grid-template-columns:1fr 1fr;gap:10px}
+.sim{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.sim .fld label{font-size:12px;min-height:32px;display:flex;align-items:flex-end}
+.sim .fld input{font-size:16px;font-weight:800;padding:8px 10px}
+.simres{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.simres div{padding:9px 12px;border-bottom:1px solid #222939;font-size:13.5px}
+.simres .h{background:#1B2130;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.simres .m{background:#1C1A38;font-weight:800;font-size:16px;color:#E8ECF3}
+.simres .a{font-weight:700;font-size:15px;color:#AEB7C7}
+.simres .k{color:#C9D1DE}
+.simres .bad{color:#FFA8A8}
+.transp{margin-top:10px;background:#1B2130;border:1px dashed #3A4360;border-radius:12px;padding:10px 12px;font-size:12px;color:#AEB7C7;line-height:1.55}
+#p2 .vbars{height:470px;gap:16px}
+#p2 .vb .stk{width:78%;max-width:90px}
+#p2 .vb .stk i span{font-size:15px}
+#p2 .vb .tv{font-size:16px;margin-bottom:6px}
+#p2 .vb .tv span{font-size:13px!important;white-space:normal!important}
+#p2 .vlab div{font-size:13.5px;font-weight:600;white-space:normal;line-height:1.25;overflow:visible}
+#p2 .vlab{gap:16px}
+#p2 .g2 .card:nth-child(2) h3{font-size:18px}
+#p2 .g2 .card:nth-child(2) .sub{font-size:13.5px}
+#p2 .g2 .card:nth-child(2) .legend{font-size:14px}
+.foot{color:#6E788A;font-size:11.5px;margin-top:14px;text-align:center}
+.toast{position:fixed;right:22px;bottom:22px;background:#1B2E22;border:1px solid #2F6B43;color:#B2F2BB;padding:12px 16px;border-radius:12px;font-weight:600;font-size:13px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">📡</div>
+      <div><h1>Radar de Crédito · Plataforma Comercial</h1>
+      <p>Crédito de consumo para clientes con crédito vigente · el modelo dice a quién llamar y cuántos créditos esperar</p></div></div>
+    <div class="acts"><div class="pill" id="mesPill"></div><div class="pill live"><span class="dot"></span>Campaña activa</div>
+      <button class="btn main" onclick="generar(true)">⚡ Generar campaña</button><button class="btn xls" onclick="exportarExcel()">⬇ Exportar Excel</button></div>
+  </div>
+
+  <div class="bar">
+    <div class="tabs">
+      <button class="tab on" data-p="p1">📊 Resumen</button>
+      <button class="tab" data-p="p2">🧭 Asignación de leads</button>
+      <button class="tab" data-p="p3">👤 Ficha del cliente</button>
+    </div>
+    <div class="glob"><label>¿A cuántos clientes puede llamar el equipo este mes? <b id="nCallsTxt"></b></label>
+      <input type="range" id="nCalls" min="500" max="30000" step="500" value="6000"></div>
+  </div>
+
+  <!-- ============================== PESTAÑA 1: RESUMEN -->
+  <div class="page on" id="p1">
+    <div class="kpis" id="kpis1" style="grid-template-columns:repeat(4,1fr)"></div>
+    <div class="g2">
+      <div class="card"><h3>De cada 100 llamadas, ¿cuántos toman el crédito? <span>prueba real con agosto</span></h3>
+        <div class="sub" id="wSub"></div>
+        <div class="waf">
+          <div class="wbox"><h4><span>📡 Con el modelo</span><big id="wM" style="color:#8CE99A">0</big></h4><div class="grid100" id="gM"></div></div>
+          <div class="wbox"><h4><span>🎲 Llamando al azar</span><big id="wA" style="color:#AEB7C7">0</big></h4><div class="grid100" id="gA"></div></div>
+        </div>
+        <div class="big3" id="wBig"></div>
+        <div class="note">Cada muñequito es una llamada; verde = esa persona tomó el crédito. Medido en agosto con clientes que el modelo no vio. Mueve el deslizador de arriba: mientras más llamas, más bajas en la lista y menos aciertas por llamada.</div>
+      </div>
+      <div class="card"><h3>💰 Simulador de costo y días <span>supuestos referenciales · Perú</span></h3>
+        <div class="sub">¿Cuánto cuesta y cuántos días toma cumplir la meta de créditos? Mismo equipo, distinta lista.</div>
+        <div class="sim">
+          <div class="fld"><label>🎯 Meta de créditos</label><input type="number" id="meta" value="3000" min="100" step="100"></div>
+          <div class="fld"><label>💵 Costo por gestión (S/)</label><input type="number" id="costo" value="4" min="0" step="0.5"></div>
+          <div class="fld"><label>👥 Asesores</label><input type="number" id="nAsesSim" value="5" min="1" step="1"></div>
+          <div class="fld"><label>📞 Leads por asesor / día</label><input type="number" id="lpd" value="45" min="1" step="5"></div>
+        </div>
+        <div class="simres" id="calcRes"></div>
+        <div class="save" id="calcSave"></div>
+        <div class="transp">ℹ️ La base del reto <b>no trae costos ni días</b>: usamos supuestos referenciales del mercado peruano (S/ 3.50–5.00 por gestión: sueldo + telefonía + CRM; 40–50 leads por asesor al día; 22 días útiles al mes). Lo que <b>sí mide el modelo</b> es cuántos créditos rinde cada llamada, comprobado con agosto real. El banco cambia los supuestos por los suyos.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== PESTAÑA 2: ASIGNACIÓN -->
+  <div class="page" id="p2">
+    <div class="g2" style="grid-template-columns:1fr 1.1fr">
+      <div class="card"><h3>Configurar campaña y distribución de leads</h3>
+        <div class="cfg" style="margin-top:10px">
+          <div class="fld"><label>Cantidad de leads</label><input type="number" id="nLeads" min="100" step="100"></div>
+          <div class="fld"><label>Método de distribución</label><select id="metodoSel">
+            <option value="eq">Equilibrado por prioridad (todos reciben buenos y regulares)</option>
+            <option value="of">Por oferta comercial (cada oferta repartida entre todos)</option>
+            <option value="zona">Por distrito (cada asesor atiende su distrito)</option></select></div>
+          <div class="fld full"><label>Asesores participantes (separados por coma)</label><input id="asesores"></div>
+          <label class="chk"><input type="checkbox" id="exclBloq" checked> Excluir clientes bloqueados por riesgo SBS <span style="color:#8E98AB" id="bloqTxt"></span></label>
+          <label class="chk"><input type="checkbox" id="noBaja" checked> No asignar clientes de probabilidad Baja <span style="color:#8E98AB" id="bajaTxt"></span></label>
+        </div>
+        <div class="btnrow"><button class="btn main" onclick="generar(true)">👁 Vista previa</button><button class="btn xls" onclick="exportarExcel()">⬇ Descargar Excel</button></div>
+        <div class="tbl" style="max-height:none"><table class="at" id="atbl"></table></div>
+      </div>
+      <div class="card"><h3>Carga equilibrada por asesor <span id="cargaSub"></span></h3>
+        <div class="sub">Leads por asesor y su nivel. Dentro de cada color: cuántos clientes de ese nivel recibe. Arriba: total de leads y créditos que se esperan de ellos.</div>
+        <div class="vbars" id="vbars"></div><div class="vlab" id="vlab"></div>
+        <div class="legend" id="vleg"></div>
+        <div class="note">El Excel trae una hoja de <b>Resumen</b>, el <b>consolidado</b> de todos los leads y <b>una hoja por asesor</b> lista para entregar (con qué ofrecer, guion y por qué llamarlo).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== PESTAÑA 3: FICHA -->
+  <div class="page" id="p3"><div class="g3x">
+    <div class="card"><h3>Lead Priority (ranking del modelo) <span id="lpCount"></span></h3>
+      <div class="filt"><input class="search" id="qId" placeholder="Buscar ID (ej. DL1000226)…">
+        <select id="fNivel"><option value="-1">Nivel: todos</option><option value="0">Alta</option><option value="1">Media</option></select>
+        <select id="fOferta"><option value="-1">Oferta: todas</option></select>
+        <button class="btn sm main" onclick="refLP()">Filtrar</button></div>
+      <div class="tbl" style="max-height:700px"><table id="lp"></table></div></div>
+    <div id="ficha"></div>
+  </div></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const PAL=["#7C5CFF","#22B8CF","#F59F00","#40C057","#F06595","#4DABF7","#FF8787","#94D82D","#B197FC","#63E6BE","#FFD43B","#FFA94D"];
+const TIPOS=[["Recompra (crédito reciente)","#40C057"],["Cliente nuevo","#4DABF7"],["Primera oferta","#F5B700"]];
+const EST=[["Pendiente","#6C7689"],["Contactado","#4DABF7"],["Interesado","#F5B700"],["Desembolsado","#40C057"],["No interesado","#FA5252"],["No contesta","#B197FC"]];
+const OFC=["#FA5252","#40C057","#F59F00","#4DABF7"];
+const P0=v=>(100*v).toFixed(0)+" %";
+const BANDAS=[[`Alta (≥ ${P0(D.cortes.alta)})`,"#40C057"],[`Media (${P0(D.cortes.media)}–${P0(D.cortes.alta)})`,"#F5B700"],[`Baja (< ${P0(D.cortes.media)})`,"#FA5252"]];
+const banda=p=>p>=D.cortes.alta?0:p>=D.cortes.media?1:2;
+const NA_COLOR="#FA5252", KEY="radar_credito_ediciones_v1";
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>Number(v).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ROWS=D.rows;
+function armarPool(){const eb=$("exclBloq").checked,nb=$("noBaja").checked;
+  ROWS=D.rows.filter(r=>(!eb||r[8]!==0)&&(!nb||banda(r[1])!==2));
+  $("nCalls").max=Math.min(30000,ROWS.length);if(+$("nCalls").value>+$("nCalls").max)$("nCalls").value=$("nCalls").max;}
+let S=null,filtroA=null,nombresCustom=null,sel=0,metodo="eq",ofModo="camp",borrador=null;
+let OV={};try{OV=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){OV={};}
+function guardarOV(){try{localStorage.setItem(KEY,JSON.stringify(OV));}catch(e){}}
+function nombres(n){const b=nombresCustom||[],o=[];for(let i=0;i<n;i++)o.push(b[i]&&b[i].trim()?b[i].trim():"Colocador "+String(i+1).padStart(2,"0"));return o;}
+function ini(n){const p=String(n).trim().split(/\s+/);if(p.length>1&&/^\d+$/.test(p[p.length-1]))return(p[0][0]+parseInt(p[p.length-1])).toUpperCase();return(p.length>1?p[0][0]+p[1][0]:p[0].slice(0,2)).toUpperCase();}
+function serp(k,n){const b=Math.floor(k/n),q=k%n;return b%2===0?q:n-1-q;}
+function curveAt(a,f){return a[Math.max(0,Math.min(a.length-1,Math.round(f*(a.length-1))))];}
+function colorA(a){return a<0?NA_COLOR:PAL[a%PAL.length];}
+function countUp(el,to,d=0,pre="",suf=""){const from=parseFloat(el.dataset.v||"0");el.dataset.v=to;const t0=performance.now();
+  (function f(ts){const x=Math.min(1,(ts-t0)/800),e=1-Math.pow(1-x,3);el.textContent=pre+fmt(from+(to-from)*e,d)+suf;if(x<1)requestAnimationFrame(f);})(t0);}
+function growLater(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-w]').forEach(el=>el.style.width=el.dataset.w)));}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+function kpiBox(el,defs){if(!el.children.length)el.innerHTML=defs.map(([id,l,c])=>`<div class="kpi" style="--c:${c}"><div class="l">${l}</div><div class="v" id="k_${id}">0</div><div class="s" id="s_${id}"></div></div>`).join("");}
+
+// ------------------------------------------------------------------ cálculos de la campaña (agosto real)
+const TOTAL=D.cartera_esperados, N=D.n_cartera, TASA=D.pos_aug/D.n_aug;
+function esperados(n){const f=Math.min(1,n/N);return{m:curveAt(D.curve.m,f)*TOTAL,r:curveAt(D.curve.r,f)*TOTAL,a:f*TOTAL};}
+function llamadasPara(meta){ // menor n con modelo y al azar
+  const c=D.curve.m;let k=c.findIndex(v=>v*TOTAL>=meta);const nm=k<0?null:Math.ceil(k/(c.length-1)*N);
+  const na=meta<=TOTAL?Math.ceil(meta/TOTAL*N):null;return{nm,na};}
+
+// ------------------------------------------------------------------ asignación
+function calcular(){
+  const nCalls=Math.min(+$("nCalls").value,ROWS.length);
+  const ases=listaAsesores(),nA=ases.length,asig=new Int32Array(nCalls).fill(-1),est=new Int8Array(nCalls),ed=new Uint8Array(nCalls),todos=[...Array(nA).keys()];
+  function reparte(idxs,eq){let k=0;for(const i of idxs)asig[i]=eq[serp(k++,eq.length)];}
+  if(metodo==="eq")reparte([...Array(nCalls).keys()],todos);
+  else if(metodo==="of"){const g={};for(let i=0;i<nCalls;i++)(g[ROWS[i][8]]=g[ROWS[i][8]]||[]).push(i);Object.values(g).forEach(ix=>reparte(ix,todos));}
+  else{const porZ={};for(let i=0;i<nCalls;i++)(porZ[ROWS[i][4]]=porZ[ROWS[i][4]]||[]).push(i);
+    const zP=Object.keys(porZ).map(Number).sort((a,b)=>porZ[b].length-porZ[a].length),eqZ={};zP.forEach(z=>eqZ[z]=[]);
+    todos.forEach(a=>{let best=zP[0],bv=-1;for(const z of zP){const v=porZ[z].length/(eqZ[z].length+1);if(v>bv){bv=v;best=z;}}eqZ[best].push(a);});
+    const resto=[];for(const z of zP){if(eqZ[z].length)reparte(porZ[z],eqZ[z]);else resto.push(...porZ[z]);}if(resto.length)reparte(resto,todos);}
+  for(let i=0;i<nCalls;i++){const o=OV[ROWS[i][0]];if(!o)continue;ed[i]=1;if(o.a!==undefined&&o.a<nA)asig[i]=o.a;if(o.e!==undefined)est[i]=o.e;}
+  const team=ases.map((n,j)=>({nombre:n,j,leads:0,cred:0,zc:{},band:[0,0,0],bsum:[0,0,0],est:new Array(EST.length).fill(0)}));
+  let nAsig=0,credAsig=0;const estTot=new Array(EST.length).fill(0);
+  for(let i=0;i<nCalls;i++){const r=ROWS[i],a=asig[i];estTot[est[i]]++;if(a<0)continue;nAsig++;credAsig+=r[1];const t=team[a];t.leads++;t.cred+=r[1];const bb=banda(r[1]);t.band[bb]++;t.bsum[bb]+=r[1];t.est[est[i]]++;t.zc[r[4]]=(t.zc[r[4]]||0)+1;}
+  team.forEach(t=>{let b=-1,bz=null;for(const z in t.zc)if(t.zc[z]>b){b=t.zc[z];bz=z;}t.zona=bz===null?"—":D.zonas[bz].name;});
+  return{nCalls,nA,ases,asig,est,ed,team,nAsig,credAsig,estTot,sin:nCalls-nAsig};
+}
+
+// ------------------------------------------------------------------ PESTAÑA 1
+function pintarResumen(){
+  const n=S.nCalls,e=esperados(n),f=n/N;
+  kpiBox($("kpis1"),[["cart","👥 Clientes en cartera","#7C5CFF"],["prom","📈 Probabilidad promedio","#22B8CF"],["esp","💳 Créditos esperados (cartera)","#40C057"],["camp","🎯 Créditos con tu campaña","#F5B700"]]);
+  countUp($("k_cart"),N);$("s_cart").textContent=`${fmt(D.n_bloq)} bloqueados por riesgo SBS no se llaman`;
+  countUp($("k_prom"),100*D.mean_p,1,""," %");$("s_prom").textContent=`calibrada: en agosto tomó crédito el ${(100*TASA).toFixed(1)} %`;
+  countUp($("k_esp"),TOTAL);$("s_esp").textContent="si se llamara a todos los clientes";
+  countUp($("k_camp"),e.m);$("s_camp").innerHTML=`<b>${(100*e.m/TOTAL).toFixed(0)} % de la demanda</b> llamando solo al ${(100*f).toFixed(0)} %`;
+  // 100 llamadas
+  const pm=Math.min(100,Math.round(100*e.m/Math.max(n,1))),pa=Math.round(100*TASA);
+  pintarGrid($("gM"),pm,"#40C057");pintarGrid($("gA"),pa,"#8E98AB");countUp($("wM"),pm);countUp($("wA"),pa);
+  $("wSub").textContent=`Llamando a los ${fmt(n)} clientes de más arriba de la lista`;
+  $("wBig").innerHTML=`Con el modelo cada llamada rinde <b>${(pm/Math.max(pa,1)).toFixed(1)}×</b> más que llamar al azar`;
+  calcMeta();
+}
+function pintarGrid(el,on,c){
+  if(!el.children.length)el.innerHTML=Array.from({length:100},()=>'<div class="pp"></div>').join("");
+  [...el.children].forEach((d,i)=>{const prender=i<on;setTimeout(()=>{d.style.background=prender?c:"#262E40";d.classList.toggle("on",prender);},prender?i*12:0);});
+}
+function calcMeta(){
+  const meta=Math.max(1,+$("meta").value||0),c=+$("costo").value||0,na_=Math.max(1,+$("nAsesSim").value||1),lpd=Math.max(1,+$("lpd").value||1);
+  const {nm,na}=llamadasPara(meta),cap=na_*lpd,DIAS=22;
+  const f=(n,fn)=>n===null?'<span class="bad">no alcanza</span>':fn(n);
+  const dias=n=>{const d=Math.ceil(n/cap);return `${fmt(d)} día${d===1?"":"s"}${d>DIAS?' <span class="bad">· +1 mes</span>':""}`;};
+  const rows=[["📞 Llamadas necesarias",nm,na,n=>fmt(n)],["💰 Costo total",nm,na,n=>"S/ "+fmt(n*c)],
+              ["🧾 Costo por crédito colocado",nm,na,n=>"S/ "+fmt(n*c/meta,2)],["📅 Días útiles para la meta",nm,na,dias]];
+  $("calcRes").innerHTML=`<div class="h"></div><div class="h">📡 Con el modelo</div><div class="h">🎲 Al azar</div>`+
+    rows.map(([t,m,a,fn])=>`<div class="k">${t}</div><div class="m">${f(m,fn)}</div><div class="a">${f(a,fn)}</div>`).join("");
+  if(nm!==null&&na!==null){const dm=Math.ceil(nm/cap),da=Math.ceil(na/cap);
+    $("calcSave").innerHTML=`💡 Para colocar ${fmt(meta)} créditos, el modelo ahorra <b>${fmt(na-nm)} llamadas</b> (S/ ${fmt((na-nm)*c)}): el costo por crédito baja <b>${(100*(1-nm/na)).toFixed(0)} %</b> y la meta se cumple en <b>${fmt(dm)} día${dm===1?"":"s"} en vez de ${fmt(da)}</b> con ${na_} asesores × ${lpd} leads al día.`;}
+  else $("calcSave").innerHTML=`La cartera tiene unos ${fmt(TOTAL)} créditos esperados en el mes: prueba una meta menor.`;
+}
+// ------------------------------------------------------------------ PESTAÑA 2
+function listaAsesores(){const l=$("asesores").value.split(",").map(x=>x.trim()).filter(Boolean);return l.length?l.slice(0,60):["Asesor 1"];}
+function pintarAsignacion(){
+  const NB=$("noBaja").checked;
+  if(document.activeElement!==$("nLeads"))$("nLeads").value=S.nCalls;
+  const tot=[0,0,0];S.team.forEach(t=>t.band.forEach((v,i)=>tot[i]+=v));
+  $("atbl").innerHTML=`<thead><tr><th>Asesor</th><th>Total leads</th><th>Alta</th><th>Media</th>${NB?"":"<th>Baja</th>"}<th>Prob. prom.</th><th>Créditos esp.</th><th>Gestionados</th></tr></thead><tbody>`+
+    S.team.map(t=>`<tr class="${filtroA===t.j?"sel":""}" onclick="filtrar(${t.j})"><td><div class="pb"><div class="av mini" style="background:${colorA(t.j)}">${esc(ini(t.nombre))}</div><b>${esc(t.nombre)}</b></div></td>
+      <td>${fmt(t.leads)}</td>${t.band.slice(0,NB?2:3).map((v,i)=>`<td><span class="num" style="background:${BANDAS[i][1]}">${fmt(v)}</span></td>`).join("")}<td><b>${t.leads?(100*t.cred/t.leads).toFixed(1):0} %</b></td>
+      <td><b>${fmt(t.cred,1)}</b></td><td>${fmt(t.leads-t.est[0])}</td></tr>`).join("")+
+    `<tr><td><b>TOTAL</b></td><td><b>${fmt(S.nAsig)}</b></td>${tot.slice(0,NB?2:3).map(v=>`<td><b>${fmt(v)}</b></td>`).join("")}<td><b>${S.nAsig?(100*S.credAsig/S.nAsig).toFixed(1):0} %</b></td><td><b>${fmt(S.credAsig,1)}</b></td><td><b>${fmt(S.nCalls-S.estTot[0])}</b></td></tr></tbody>`;
+  const mx=Math.max(1,...S.team.map(t=>t.leads)),many=S.team.length>14;
+  $("cargaSub").textContent=`${S.team.length} asesores · ≈ ${fmt(S.nAsig/S.team.length)} c/u`;
+  $("vbars").innerHTML=S.team.map(t=>`<div class="vb" onclick="filtrar(${t.j})" title="${esc(t.nombre)}: ${t.band.map((v,i)=>["Alta","Media","Baja"][i]+" "+fmt(v)).join(" · ")}">
+    ${many?"":`<div class="tv">${fmt(t.leads)}<br><span style="color:#8CE99A;font-weight:700;white-space:nowrap;font-size:11.5px">≈ ${fmt(t.cred)}<br>créditos</span></div>`}<div class="stk" data-h="${(100*t.leads/mx).toFixed(1)}%" style="${filtroA!==null&&filtroA!==t.j?"opacity:.35":""}">
+    ${t.band.map((v,i)=>{const h=t.leads?100*v/t.leads:0;return `<i style="background:${BANDAS[i][1]};height:${h.toFixed(2)}%">${h>=7&&v?`<span>${fmt(v)}</span>`:""}</i>`;}).join("")}</div></div>`).join("");
+  $("vlab").innerHTML=S.team.map(t=>`<div title="${esc(t.nombre)}">${many?esc(ini(t.nombre)):esc(t.nombre)}</div>`).join("");
+  $("vleg").innerHTML=BANDAS.slice(0,NB?2:3).map(b=>`<span><i style="background:${b[1]}"></i>${b[0]}</span>`).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".stk[data-h]").forEach(e=>e.style.height=e.dataset.h)));
+  $("bajaTxt").textContent=`(${fmt(D.n_baja)} clientes por debajo de ${P0(D.cortes.media)}: llamarlos no vale la pena)`;
+  $("bloqTxt").textContent=$("exclBloq").checked?`(${fmt(D.n_bloq)} excluidos)`:`(incluidos: se les marca "no contactar")`;
+}
+function pintarDistritos(){
+  let filas;
+  if(ofModo==="cart"){filas=D.zonas.map((z,k)=>({k,name:z.name,c:D.cartera_band[k].slice()}));$("ofTag").textContent=`${fmt(N)} clientes`;}
+  else{filas=D.zonas.map((z,k)=>({k,name:z.name,c:[0,0,0]}));for(let i=0;i<S.nCalls;i++){if(filtroA!==null&&S.asig[i]!==filtroA)continue;filas[ROWS[i][4]].c[banda(ROWS[i][1])]++;}
+    $("ofTag").textContent=`${fmt(filas.reduce((a,f)=>a+f.c[0]+f.c[1]+f.c[2],0))} leads${filtroA!==null?" · "+(filtroA<0?"sin asignar":S.ases[filtroA]):""}`;}
+  filas.forEach(f=>f.t=f.c.reduce((a,b)=>a+b,0));filas.sort((a,b)=>b.t-a.t);const mx=Math.max(1,...filas.map(f=>f.t));
+  $("distSub").innerHTML=D.ejemplo?'<span style="color:#FFC078">Distritos SIMULADOS (proporción por población): en producción salen del CRM del banco.</span>':"Distritos del CRM.";
+  $("ofChart").innerHTML=filas.filter(f=>f.t>0).map(f=>`<div class="ofrow" title="${esc(f.name)}: ${f.c.map((v,i)=>BANDAS[i][0]+" "+fmt(v)).join(" · ")}"><div class="nm">${esc(f.name)}</div>
+    <div class="oftrack">${f.c.map((v,i)=>`<i style="background:${BANDAS[i][1]}" data-w="${(100*v/mx).toFixed(2)}%"></i>`).join("")}</div><div class="v">${fmt(f.t)}</div></div>`).join("");
+  const tot=[0,0,0];filas.forEach(f=>f.c.forEach((v,i)=>tot[i]+=v));const T=tot.reduce((a,b)=>a+b,0)||1;
+  $("ofLeg").innerHTML=BANDAS.map((b,i)=>`<span><i style="background:${b[1]}"></i>${b[0]}: <b>&nbsp;${fmt(tot[i])}</b>&nbsp;(${(100*tot[i]/T).toFixed(0)}%)</span>`).join("");
+}
+function filasVisibles(){const q=$("q").value.trim().toLowerCase(),out=[];
+  for(let i=0;i<S.nCalls;i++){const a=S.asig[i];if(filtroA!==null&&a!==filtroA)continue;
+    if(q){const nom=a<0?"sin asignar":S.ases[a].toLowerCase();if(!(String(ROWS[i][0]).toLowerCase().includes(q)||nom.includes(q)||EST[S.est[i]][0].toLowerCase().includes(q)))continue;}out.push(i);}return out;}
+function pintarTabla(){
+  const vis=filasVisibles(),filas=vis.slice(0,300).map(i=>{const r=ROWS[i],a=S.asig[i],nom=a<0?"SIN ASIGNAR":S.ases[a],b=banda(r[1]);
+    return `<tr onclick="abrirFicha(${i})"><td>${i+1}</td><td><b>${esc(r[0])}</b>${S.ed[i]?'<span class="edited">✎</span>':""}</td>
+    <td><div class="pb"><div class="av mini" style="background:${colorA(a)}">${a<0?"!":esc(ini(nom))}</div>${esc(nom)}</div></td><td>${esc(D.zonas[r[4]].name)}</td>
+    <td><div class="pb"><div class="pbar" style="width:${Math.round(60*r[1])+4}px"></div>${(100*r[1]).toFixed(0)}%</div></td>
+    <td><span class="tag" style="background:${BANDAS[b][1]}">${["Alta","Media","Baja"][b]}</span></td>
+    <td><span class="tag" style="background:${EST[S.est[i]][1]}">${EST[S.est[i]][0]}</span></td>
+    <td><span class="tag" style="background:${OFC[r[8]]}">${D.ofertas[r[8]]}</span></td><td class="rz">${esc(D.razones[r[5]])}</td></tr>`;});
+  $("tbl").innerHTML=`<thead><tr><th>#</th><th>Cliente</th><th>Asesor</th><th>Distrito</th><th>Probabilidad</th><th>Nivel</th><th>Estado</th><th>Qué ofrecer</th><th>Por qué llamarlo</th></tr></thead><tbody>${filas.join("")}</tbody>`;
+  const quien=filtroA===null?"Lista priorizada":filtroA===-1?"Leads sin asignar":"Lista de "+S.ases[filtroA];
+  $("tblTitle").textContent=`${quien} · ${fmt(vis.length)} leads${vis.length>300?" (300 visibles, todo va al Excel)":""}${filtroA!==null?" · clic de nuevo en el colocador para ver todos":""}`;
+}
+function filtrar(j){filtroA=filtroA===j?null:j;pintarAsignacion();}
+
+// ------------------------------------------------------------------ PESTAÑA 3
+function abrirFicha(i){sel=i;borrador=null;irA("p3");}
+function filasLP(){const q=$("qId").value.trim().toLowerCase(),fn=+$("fNivel").value,fo=+$("fOferta").value,out=[];
+  for(let i=0;i<S.nCalls;i++){const r=ROWS[i];if(q&&!String(r[0]).toLowerCase().includes(q))continue;if(fn>=0&&banda(r[1])!==fn)continue;if(fo>=0&&r[8]!==fo)continue;out.push(i);}return out;}
+function pintarLP(){
+  const vis=filasLP();$("lpCount").textContent=`${fmt(vis.length)} leads${vis.length>300?" · 300 visibles":""}`;
+  $("lp").innerHTML=`<thead><tr><th>#</th><th>ID cliente</th><th>Probabilidad</th><th>Nivel</th><th>Oferta sugerida</th><th>Acción</th></tr></thead><tbody>`+
+    vis.slice(0,300).map(i=>{const r=ROWS[i],b=banda(r[1]);return `<tr id="lp${i}" class="${i===sel?"sel":""}" onclick="verSHAP(${i})"><td>${i+1}</td><td><b>${esc(r[0])}</b>${S.ed[i]?'<span class="edited">✎</span>':""}</td>
+      <td><span class="ppill">${pTxt(r[1])}</span></td><td><span class="tag" style="background:${BANDAS[b][1]}">${["Alta","Media","Baja"][b]}</span></td>
+      <td>${esc(D.ofertas[r[8]])}</td><td><button class="vbtn">Ver SHAP</button></td></tr>`;}).join("")+"</tbody>";
+  if(!vis.length&&$("qId").value.trim()){const q=$("qId").value.trim().toLowerCase();
+    for(let i=S.nCalls;i<ROWS.length;i++)if(String(ROWS[i][0]).toLowerCase()===q){$("lp").innerHTML+=`<tr><td colspan="6" style="color:#FFC078">Está en el puesto ${i+1}: sube las llamadas para incluirlo en la campaña.</td></tr>`;return;}}
+}
+function verSHAP(i){sel=i;pintarFicha();}
+function datosCliente(m){
+  const ok=v=>v!==null&&v!==undefined&&!isNaN(v),S_=v=>ok(v)?"S/ "+fmt(v):"—";
+  const tot=m[4],sow=m[1],conB=ok(tot)&&ok(sow)?tot*sow/100:null,otros=ok(tot)&&ok(sow)?tot*(1-sow/100):null,nE=m[5];
+  const box=(t,v,sub)=>`<div class="met"><small>${t}</small><b>${v}</b><small style="margin-top:2px">${sub}</small></div>`;
+  return box("Ingreso mensual",S_(m[0]),"declarado")
+    +box("Deuda con el banco",S_(conB),ok(sow)?`${fmt(sow)} % de su deuda total`:"sin dato")
+    +box("Deuda en otros bancos",S_(otros),ok(nE)?`tiene deuda en ${fmt(nE)} entidad${nE==1?"":"es"}`:"sin dato")
+    +box("Uso de tarjetas",S_(m[3]),"en todo el sistema");
+}
+const RES=[[3,"✅ Tomó el crédito"],[2,"🤔 Interesado"],[4,"❌ No le interesa"],[5,"📵 No contesta"]];
+const pTxt=p=>p>=.95?"95 % o más":(100*p).toFixed(1)+" %";
+function pintarFicha(){
+  const vis=filasLP();if(vis.length&&!vis.includes(sel))sel=vis[0];if(sel>=S.nCalls)sel=0;
+  const r=ROWS[sel],a=S.asig[sel],b=banda(r[1]),m=r[10]||[],fm=(v,pre="",suf="",d=0)=>v===null||v===undefined?"—":pre+fmt(v,d)+suf;
+  let shap=`<div class="why">${esc(D.razones[r[5]])}</div>`;
+  if(r[9]){const sh=r[9].slice(0,5),mx=Math.max(1e-9,...sh.map(x=>Math.abs(x[2])));
+    shap=sh.map(([e,v,c])=>{const w=(100*Math.abs(c)/mx).toFixed(1)+"%";return `<div class="shr"><div class="lb">${esc(D.etiquetas[e])} <small>(${esc(v)})</small></div>
+      <div class="dv"><div class="ng"><i style="background:#FA5252" data-w="${c<0?w:"0%"}"></i></div><div class="ps"><i style="background:#40C057" data-w="${c>0?w:"0%"}"></i></div></div>
+      <div class="im" style="color:${c>=0?"#8CE99A":"#FFA8A8"}">${c>=0?"+":""}${c.toFixed(2)}</div></div>`;}).join("")+
+      '<div class="legend" style="margin-top:4px"><span><i style="background:#40C057"></i>sube la probabilidad</span><span><i style="background:#FA5252"></i>la baja</span></div>';}
+  const nRes=Object.values(OV).filter(o=>o.e>0).length;
+  $("ficha").innerHTML=`<div class="card">
+    <div class="fhd"><div><div class="id">${esc(r[0])}</div><div class="sub" style="margin:2px 0 0">Puesto #${sel+1} · ${esc(D.zonas[r[4]].name)}${D.ejemplo?" (simulado)":""} · Asignado a <b style="color:#E8ECF3">${a<0?"nadie":esc(S.ases[a])}</b></div></div>
+      <div style="text-align:right"><div style="font-size:42px;font-weight:800;color:#8CE99A">${pTxt(r[1])}</div><span class="tag" style="background:${BANDAS[b][1]}">Nivel ${["Alta","Media","Baja"][b]}</span>${r[8]===0?'<br><span class="tag" style="background:#FA5252;margin-top:6px;display:inline-block">⛔ Bloqueado por riesgo SBS</span>':""}</div></div>
+    <div class="prob"><div style="width:${Math.min(100,100*r[1]).toFixed(0)}%"></div></div>
+    <div class="acc" style="margin-top:0">🎯 <b>Qué ofrecerle:</b> ${esc(D.guiones[r[8]])}</div>
+    <div class="fsec">Datos del cliente</div>
+    <div class="mets4">${datosCliente(m)}</div>
+    <div class="fsec">📞 Resultado de la llamada <span style="text-transform:none;letter-spacing:0">· un clic y se guarda</span></div>
+    <div class="resb">${RES.map(([k,t])=>`<button class="rbtn ${S.est[sel]===k?"on":""}" style="--cc:${EST[k][1]}" onclick="marcar(${k})">${t}</button>`).join("")}</div>
+    <div class="fb"><span>🔁 <b>${fmt(nRes)}</b> resultados registrados. Se usan para <b>reentrenar el modelo</b> el próximo mes.</span>
+      <button class="btn sm" onclick="exportarResultados()">⬇ Descargar para el modelo</button></div>
+  </div>`;
+  document.querySelectorAll("#lp tr.sel").forEach(t=>t.classList.remove("sel"));const t=$("lp"+sel);if(t)t.classList.add("sel");growLater();
+}
+function marcar(k){const id=ROWS[sel][0];
+  if(S.est[sel]===k){delete OV[id];toast(`↺ Resultado de ${id} borrado`);}
+  else{OV[id]={e:k,t:new Date().toISOString(),c:S.asig[sel]<0?"":S.ases[S.asig[sel]]};toast(`✔ ${id}: ${EST[k][0]} · guardado para el modelo`);}
+  guardarOV();S=calcular();pintarLP();pintarFicha();}
+function exportarResultados(){
+  const filas=[["ID_REGISTRO","RESULTADO","TOMO_CREDITO","COLOCADOR","FECHA_REGISTRO","PROBABILIDAD_MODELO"]];
+  const prob={};D.rows.forEach(r=>prob[r[0]]=r[1]);
+  for(const [id,o] of Object.entries(OV)){if(!(o.e>0))continue;filas.push([id,EST[o.e][0],o.e===3?1:(o.e===4?0:""),o.c||"",(o.t||"").slice(0,10),prob[id]??""]);}
+  if(filas.length===1){toast("Aún no hay resultados registrados");return;}
+  const csv=filas.map(f=>f.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download="resultados_campana_para_modelo.csv";a.click();
+  toast(`⬇ ${filas.length-1} resultados listos para reentrenar el modelo`);}
+function ponerEstado(k){borrador.e=k;pintarFicha();}
+function guardarFicha(){const id=ROWS[sel][0];OV[id]={a:borrador.a,e:borrador.e,n:borrador.n,t:new Date().toISOString()};guardarOV();borrador=null;generar(false);
+  toast(`💾 Cliente ${id} actualizado: ${EST[OV[id].e][0]} · ${OV[id].a<0?"sin asignar":S.ases[OV[id].a]}`);}
+function deshacerFicha(){const id=ROWS[sel][0];delete OV[id];guardarOV();borrador=null;generar(false);toast(`↺ Cliente ${id} vuelve a lo del modelo`);}
+function mover_(d){const vis=filasVisibles();if(!vis.length)return;let p=vis.indexOf(sel);p=p<0?0:Math.max(0,Math.min(vis.length-1,p+d));sel=vis[p];borrador=null;pintarFicha();}
+function buscarId(){const q=$("qId").value.trim().toLowerCase();if(!q)return;for(let i=0;i<S.nCalls;i++)if(String(ROWS[i][0]).toLowerCase()===q){sel=i;borrador=null;pintarFicha();return;}
+  for(let i=S.nCalls;i<ROWS.length;i++)if(String(ROWS[i][0]).toLowerCase()===q){toast(`El cliente está en el puesto ${i+1}: sube las llamadas para incluirlo`);return;}
+  toast("No está en la lista (puede estar bloqueado por riesgo o muy abajo)");}
+function borrarEdiciones(){const n=Object.keys(OV).length;if(!n){toast("No hay ediciones guardadas");return;}if(!confirm(`¿Borrar las ${n} ediciones guardadas?`))return;OV={};guardarOV();generar(false);toast("Ediciones borradas");}
+function toggleNombres(){const b=$("nombresBox");b.style.display=b.style.display==="block"?"none":"block";if(!$("nombres").value)$("nombres").value=nombres(+$("nAses").value).join("\n");}
+
+// ------------------------------------------------------------------ Excel
+function fila(i){const r=ROWS[i],a=S.asig[i],o=OV[r[0]]||{};
+  return{"Orden":i+1,"ID_REGISTRO":r[0],"Colocador":a<0?"SIN ASIGNAR":S.ases[a],"Distrito":D.zonas[r[4]].name,"Probabilidad":Math.round(r[1]*1000)/1000,
+    "Nivel":["Alta","Media","Baja"][banda(r[1])],"Tipo de oportunidad":TIPOS[r[3]][0],"Qué ofrecer":D.ofertas[r[8]],"Guion":D.guiones[r[8]],
+    "Estado":EST[S.est[i]][0],"Nota":o.n||"","Editado":S.ed[i]?"Sí":"No","Por qué llamarlo":D.razones[r[5]]};}
+function hojas(){
+  const res=S.team.map(t=>{const o={"Colocador":t.nombre,"Distrito principal":t.zona,"Leads":t.leads,"Créditos esperados":Math.round(t.cred*10)/10};EST.forEach((e,k)=>o[e[0]]=t.est[k]);
+    o["% gestionado"]=t.leads?Math.round(100*(t.leads-t.est[0])/t.leads):0;return o;});res.push({"Colocador":"SIN ASIGNAR","Leads":S.sin});
+  const todos=[],porA=S.ases.map(()=>[]),na=[];for(let i=0;i<S.nCalls;i++){const f=fila(i);todos.push(f);if(S.asig[i]<0)na.push(f);else porA[S.asig[i]].push(f);}
+  const out=[["Resumen",res],["Todos",todos]],usados=new Set(["Resumen","Todos","Sin asignar"]);
+  S.ases.forEach((n,j)=>{let nm=n.replace(/[\[\]:*?\/\\]/g,"").slice(0,31)||"Hoja";let k=1;while(usados.has(nm))nm=(nm.slice(0,27)+"_"+(k++)).slice(0,31);usados.add(nm);out.push([nm,porA[j]]);});
+  if(na.length)out.push(["Sin asignar",na]);return out;}
+function exportarExcel(){
+  const hs=hojas(),d=new Date(),nombre=`campana_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  try{if(window.XLSX){const wb=XLSX.utils.book_new();hs.forEach(([n,rows])=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"(vacío)":""}]);
+        ws["!cols"]=Object.keys(rows[0]||{a:1}).map(k=>({wch:["Por qué llamarlo","Guion"].includes(k)?55:k==="Nota"?40:Math.max(12,k.length+2)}));XLSX.utils.book_append_sheet(wb,ws,n);});XLSX.writeFile(wb,nombre+".xlsx");}
+    else{const x=v=>String(v??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      let s='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+      hs.forEach(([n,rows])=>{const cols=Object.keys(rows[0]||{"(vacío)":""});s+=`<Worksheet ss:Name="${x(n)}"><Table><Row>`+cols.map(c=>`<Cell><Data ss:Type="String">${x(c)}</Data></Cell>`).join("")+"</Row>";
+        rows.forEach(r=>{s+="<Row>"+cols.map(c=>{const v=r[c];return typeof v==="number"?`<Cell><Data ss:Type="Number">${v}</Data></Cell>`:`<Cell><Data ss:Type="String">${x(v)}</Data></Cell>`;}).join("")+"</Row>";});s+="</Table></Worksheet>";});
+      s+="</Workbook>";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"application/vnd.ms-excel"}));a.download=nombre+".xls";a.click();}
+    toast(`⬇ Excel listo: resumen + ${S.nA} hojas (una por colocador)`);}catch(e){toast("No se pudo exportar: "+e.message);}
+}
+
+// ------------------------------------------------------------------ orquestación
+let pagina="p1";
+function irA(p){pagina=p;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on",x.id===p));pintarPagina();}
+function pintarPagina(){if(pagina==="p1")pintarResumen();else if(pagina==="p2")pintarAsignacion();else{pintarLP();pintarFicha();}growLater();}
+function generar(anim){S=calcular();$("nCallsTxt").textContent=fmt(S.nCalls)+" llamadas";
+
+  if(filtroA!==null&&filtroA>=S.nA)filtroA=null;pintarPagina();if(anim)toast(`⚡ Asignación lista: ${fmt(S.nAsig)} leads repartidos entre ${S.nA} asesores`);}
+let tDeb=null;function generarSuave(){clearTimeout(tDeb);tDeb=setTimeout(()=>generar(false),120);}
+$("mesPill").textContent=D.mes;
+armarPool();
+$("foot").textContent=`Modelo: ensemble de boosting + julio corregido + ranking + historial de crédito · validado con clientes no vistos (AUC agosto ${D.auc_m.toFixed(3)}; Kaggle público ${D.kaggle}) · probabilidades calibradas con agosto · las ediciones se guardan en este navegador · Los hipergaláticos · Data League 2026`;
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>irA(t.dataset.p));
+$("asesores").value="Ana Torres, Carlos Ruiz, Luis Vega, María Díaz, Jorge Soto, Rosa Paredes, Diego Ramos, Lucía Flores";
+$("nCalls").addEventListener("input",generarSuave);$("asesores").addEventListener("input",generarSuave);
+$("nLeads").addEventListener("change",()=>{const v=Math.max(100,Math.min(+$("nCalls").max,+$("nLeads").value||0));$("nCalls").value=v;generar(false);});
+["exclBloq","noBaja"].forEach(id=>$(id).addEventListener("change",()=>{armarPool();sel=0;filtroA=null;generar(true);}));
+$("metodoSel").addEventListener("change",()=>{metodo=$("metodoSel").value;generar(true);});
+["meta","costo","nAsesSim","lpd"].forEach(id=>$(id).addEventListener("input",calcMeta));
+
+const refLP=()=>{pintarLP();pintarFicha();};$("qId").addEventListener("input",refLP);$("fNivel").onchange=refLP;$("fOferta").onchange=refLP;
+D.ofertas.forEach((o,k)=>{if(k>0)$("fOferta").innerHTML+=`<option value="${k}">${esc(o)}</option>`;});
+
+
+generar(false);
+</script>
+</body>
+</html>

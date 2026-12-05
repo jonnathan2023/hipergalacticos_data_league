@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de Crédito · Smart Lead Assignment</title>
+<!--__LIBS__-->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!--__FIN_LIBS__-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0B0E14;--card:#141925;--card2:#1B2130;--line:#262E40;--txt:#E8ECF3;--mut:#8E98AB;--acc:#7C5CFF}
+body{font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-width:1200px}
+.wrap{max-width:1520px;margin:0 auto;padding:16px 18px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#221A4D 0%,#141A2A 55%,#10283A 100%);
+     border:1px solid #2D3350;border-radius:18px;padding:16px 20px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#7C5CFF,#22B8CF);display:flex;align-items:center;
+      justify-content:center;font-size:22px;box-shadow:0 6px 18px rgba(124,92,255,.35)}
+.top h1{font-size:21px;font-weight:800}
+.top p{color:var(--mut);font-size:12.5px;margin-top:3px}
+.acts{display:flex;gap:10px;align-items:center}
+.pill{font-size:12px;padding:7px 12px;border-radius:999px;background:#20273A;border:1px solid #333C55;color:#C9D1DE;white-space:nowrap}
+.live{display:flex;align-items:center;gap:7px;color:#8CE99A;background:#13271C;border-color:#24543A}
+.dot{width:8px;height:8px;border-radius:50%;background:#40C057;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(64,192,87,.7)}70%{box-shadow:0 0 0 9px rgba(64,192,87,0)}100%{box-shadow:0 0 0 0 rgba(64,192,87,0)}}
+.btn{border:0;border-radius:11px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;color:#fff;transition:transform .12s,filter .12s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.btn.main{background:linear-gradient(135deg,#7C5CFF,#5B3FE0);box-shadow:0 6px 16px rgba(124,92,255,.35)}
+.btn.xls{background:linear-gradient(135deg,#2F9E44,#237A35);box-shadow:0 6px 16px rgba(47,158,68,.3)}
+.btn.sm{padding:8px 12px;font-size:12.5px;background:#2A3247}
+/* controles */
+.ctrl{display:grid;grid-template-columns:2fr 1fr 2fr;gap:10px;margin-bottom:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.c label{display:flex;justify-content:space-between;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.c label b{color:var(--txt);font-size:13px;text-transform:none;letter-spacing:0}
+.c input[type=range]{width:100%;margin-top:9px;accent-color:var(--acc)}
+.c input[type=number]{width:100%;margin-top:6px;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:8px;padding:6px 8px;font-size:14px;font-weight:700}
+.c .hint{color:var(--mut);font-size:12px;margin-top:6px}
+.c a{color:#B197FC;font-size:12px;cursor:pointer;text-decoration:none}
+.seg{display:flex;gap:8px;margin-top:7px}
+.seg button{flex:1;text-align:left;background:var(--card2);border:1px solid #333C50;color:#C9D1DE;border-radius:10px;padding:7px 10px;cursor:pointer;font-family:inherit}
+.seg button b{display:block;font-size:13px;color:var(--txt)}
+.seg button small{font-size:11.5px;color:var(--mut)}
+.seg button.on{border-color:#7C5CFF;background:#221C44;box-shadow:0 0 0 1px #7C5CFF}
+#nombresBox{display:none;margin-bottom:12px}
+#nombresBox textarea{width:100%;height:90px;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:10px;padding:8px;font-family:inherit}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.kpi .l{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+.kpi .v{font-size:28px;font-weight:800;margin-top:3px}
+.kpi .s{color:var(--mut);font-size:12px;margin-top:1px}
+.kpi .s b{color:#8CE99A}
+/* grilla */
+.grid{display:grid;grid-template-columns:290px 1fr 410px;gap:12px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
+.card h3{font-size:14.5px;font-weight:700;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3 span{color:var(--mut);font-weight:500;font-size:12px}
+.warn{color:#FFC078!important}
+/* equipo */
+.team{display:flex;flex-direction:column;gap:7px;max-height:540px;overflow:auto;padding-right:3px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid #283044;border-radius:12px;padding:8px 10px;
+     cursor:pointer;transition:transform .15s,border-color .15s;animation:up .45s ease both}
+.row:hover,.row.sel{transform:translateX(3px);border-color:#7C5CFF}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;
+    color:#fff;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.av.mini{width:22px;height:22px;font-size:9.5px}
+.who{flex:1;min-width:0}
+.who b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--mut);font-size:11.5px}
+.load{height:5px;background:#2A3244;border-radius:4px;margin-top:5px;overflow:hidden;display:flex}
+.load i,.track i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.cnt{font-weight:800;font-size:15px;background:#262E40;border-radius:8px;padding:4px 9px;min-width:54px;text-align:center}
+.row.na{background:#2A1A1E;border-color:#5C2B33;margin-top:8px}
+.row.na .cnt{background:#4A2229;color:#FFC9C9}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#C9D1DE;margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+/* mapa */
+#map{height:470px;border-radius:12px;overflow:hidden;background:#11161F;border:1px solid #232B3C;position:relative}
+.leaflet-container{background:#11161F;font-family:inherit}
+.leaflet-bar a{background:#1B2130!important;color:#E8ECF3!important;border-color:#333C50!important}
+.leaflet-control-attribution{background:rgba(11,14,20,.7)!important;color:#8E98AB!important}
+.leaflet-control-attribution a{color:#B197FC!important}
+.leaflet-tooltip{background:#141925;color:#E8ECF3;border:1px solid #333C50;box-shadow:none}
+.ring{width:22px;height:22px;border-radius:50%;border:3px solid #fff;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.tog{display:flex;gap:6px}
+.tog button{background:#1B2130;border:1px solid #333C50;color:#C9D1DE;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}
+.tog button.on{background:#7C5CFF;border-color:#7C5CFF;color:#fff}
+.zstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:10px}
+.zt{border-radius:10px;padding:6px 9px;color:#fff;cursor:pointer;transition:filter .15s}
+.zt:hover{filter:brightness(1.15)}
+.zt b{font-size:12px;display:block}
+.zt .n{font-size:16px;font-weight:800}
+.zt small{font-size:11px;opacity:.9}
+/* ficha */
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:40px 10px;line-height:1.6}
+.empty .big{font-size:34px;display:block;margin-bottom:6px}
+.fh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fh .id{font-size:20px;font-weight:800}
+.fh small{color:var(--mut);font-size:12px}
+.prob{height:9px;background:#222939;border-radius:5px;overflow:hidden;margin:4px 0 10px}
+.prob div{height:100%;background:linear-gradient(90deg,#7C5CFF,#22B8CF);transition:width .6s}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;color:#0B0E14;white-space:nowrap}
+.why{background:#1B2130;border-radius:10px;padding:8px 10px;font-size:12px;color:#C9D1DE;margin-bottom:10px;line-height:1.5}
+.why b{color:var(--txt)}
+.f label{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;margin:8px 0 5px}
+.f select,.f textarea{width:100%;background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:8px;padding:7px 8px;font-size:13px;font-family:inherit}
+.f textarea{height:54px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #333C50;background:#1B2130;color:#C9D1DE;border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{color:#fff;border-color:var(--cc);box-shadow:0 0 0 1px var(--cc);background:#20263A}
+.fbtns{display:flex;gap:8px;margin-top:12px}
+.fbtns .btn{flex:1}
+.nav{display:flex;justify-content:space-between;margin-top:10px}
+.nav a{color:#B197FC;font-size:12.5px;cursor:pointer}
+.edited{color:#FFC078;font-size:11.5px;margin-left:6px}
+/* dona y barras */
+.donut{position:relative;width:160px;height:160px;margin:0 auto 4px}
+.donut svg{transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:20;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1),stroke-dashoffset 1s}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.center b{font-size:24px;font-weight:800}
+.center small{color:var(--mut);font-size:11.5px}
+.dleg{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:12px;margin-top:6px}
+.dleg div{display:flex;justify-content:space-between;align-items:center}
+.dleg span{display:flex;align-items:center;gap:6px;color:#C9D1DE}
+.dleg i{width:9px;height:9px;border-radius:50%}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:8px;font-size:12px;cursor:pointer}
+.bar .nm{color:#C9D1DE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:15px;background:#222939;border-radius:8px;overflow:hidden;display:flex}
+.bar .v{text-align:right;color:var(--mut)}
+.tbl{max-height:360px;overflow:auto;border-radius:10px;border:1px solid #232B3C}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{position:sticky;top:0;background:#1B2130;color:var(--mut);font-weight:600;text-align:left;padding:8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;z-index:1}
+td{padding:7px 8px;border-top:1px solid #1F2636;white-space:nowrap}
+td.rz{white-space:normal;color:#AEB7C7;font-size:12px;min-width:170px}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#182030}
+tbody tr.sel td{background:#221C44}
+.pb{display:flex;align-items:center;gap:7px}
+.pbar{height:7px;border-radius:4px;background:linear-gradient(90deg,#7C5CFF,#22B8CF)}
+.search{background:var(--card2);border:1px solid #333C50;color:var(--txt);border-radius:8px;padding:5px 9px;font-size:12px;width:190px}
+.grid3{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-top:12px}
+.ofrow{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:10px;font-size:12.5px;cursor:pointer;padding:3px 0}
+.ofrow:hover .nm{color:#fff}
+.ofrow .nm{color:#C9D1DE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oftrack{height:18px;background:#222939;border-radius:6px;overflow:hidden;display:flex}
+.oftrack i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.ofrow .v{text-align:right;color:var(--mut)}
+.steps{display:flex;flex-direction:column;gap:8px}
+.stp{display:flex;gap:10px;align-items:flex-start;background:#1B2130;border-radius:11px;padding:9px 11px}
+.stp .n{width:24px;height:24px;border-radius:50%;background:#7C5CFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.stp b{font-size:13px;display:block}
+.stp small{color:#AEB7C7;font-size:12px;line-height:1.45}
+.read{margin-top:10px;background:linear-gradient(90deg,#221C44,#13283A);border:1px solid #3A3570;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.hist{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:10px}
+.hist div{flex:1;background:linear-gradient(180deg,#22B8CF,#7C5CFF);border-radius:4px 4px 0 0;position:relative;transition:height .8s}
+.hist span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:10px;color:#8E98AB}
+.sb{background:#1B2130;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.sbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sbh b{font-size:13px}
+.badge{background:#13271C;color:#8CE99A;border:1px solid #24543A;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.sbsub{color:#AEB7C7;font-size:11.5px;margin-bottom:8px}
+.shr{display:grid;grid-template-columns:1fr 92px 44px;gap:6px;align-items:center;font-size:11.5px;margin:4px 0}
+.shr .lb{color:#C9D1DE;line-height:1.25}
+.shr .lb small{color:#8E98AB}
+.dv{display:flex;height:11px}
+.dv .ng,.dv .ps{flex:1;display:flex}
+.dv .ng{justify-content:flex-end;border-right:1px solid #4A5468}
+.dv i{display:block;height:100%;width:0;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.shr .im{text-align:right;font-weight:700}
+.mets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.met{background:#1B2130;border:1px solid #283044;border-radius:9px;padding:6px 9px}
+.met small{color:#8E98AB;font-size:10.5px;display:block}
+.met b{font-size:14px}
+.fprob{font-size:12px;color:#C9D1DE;background:#1B2130;border-radius:9px;padding:7px 10px;margin-bottom:10px}
+.foot{color:#6E788A;font-size:11.5px;margin-top:12px;text-align:center}
+.toast{position:fixed;right:22px;bottom:22px;background:#1B2E22;border:1px solid #2F6B43;color:#B2F2BB;padding:12px 16px;border-radius:12px;
+       font-weight:600;font-size:13px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">📡</div>
+      <div><h1>Radar de Crédito · Smart Lead Assignment</h1>
+      <p>El modelo dice a quién llamar, el administrador reparte y actualiza cada lead · crédito de consumo</p></div></div>
+    <div class="acts">
+      <div class="pill" id="mesPill"></div>
+      <div class="pill live"><span class="dot"></span>Campaña activa</div>
+      <button class="btn main" onclick="generar(true)">⚡ Generar campaña</button>
+      <button class="btn xls" onclick="exportarExcel()">⬇ Exportar Excel</button>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <div class="c"><label>Llamadas de la campaña <b id="nCallsTxt"></b></label>
+      <input type="range" id="nCalls" min="500" max="30000" step="500" value="6000"><div class="hint" id="porCol"></div></div>
+    <div class="c"><label>Colocadores</label><input type="number" id="nAses" min="1" max="60" value="8">
+      <div class="hint"><a onclick="toggleNombres()">✎ editar nombres</a> · <a onclick="borrarEdiciones()" id="borrarTxt"></a></div></div>
+    <div class="c"><label>¿Cómo repartir los leads?</label>
+      <div class="seg" id="metodo">
+        <button data-v="eq" class="on"><b>⚖️ Parejo</b><small>todos reciben clientes buenos y regulares</small></button>
+        <button data-v="zona"><b>📍 Por zona</b><small>cada colocador atiende los clientes de su zona</small></button>
+      </div></div>
+  </div>
+  <div id="nombresBox" class="card"><h3>Nombres de los colocadores <span>uno por línea · se aplican al instante</span></h3><textarea id="nombres"></textarea></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="card"><h3>Equipo comercial <span id="teamSub"></span></h3><div class="team" id="team"></div><div id="naRow"></div></div>
+    <div class="card"><h3>Mapa de leads <span id="zonaTag"></span>
+        <div class="tog" id="tog"><button data-v="ases" class="on">Por colocador</button><button data-v="est">Por estado</button></div></h3>
+      <div id="map"></div><div class="legend" id="mapLeg"></div><div class="zstrip" id="zstrip"></div></div>
+    <div>
+      <div class="card" id="ficha"><h3>Ficha del lead <span id="fichaSub">clic en un punto o en la lista</span></h3><div id="fichaBody"></div></div>
+      <div class="card" style="margin-top:12px"><h3>Estado de la campaña <span>se actualiza al guardar</span></h3>
+        <div class="donut"><svg width="160" height="160" id="donut"></svg><div class="center"><b id="dTot">0%</b><small>gestionado</small></div></div>
+        <div class="dleg" id="dleg"></div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h3>Avance por colocador <span>clic para ver su lista</span></h3><div class="bars" id="bars"></div></div>
+    <div class="card"><h3><span style="color:var(--txt);font-size:14.5px;font-weight:700" id="tblTitle">Lista priorizada</span>
+      <input class="search" id="q" placeholder="Buscar ID, colocador o estado…"></h3><div class="tbl"><table id="tbl"></table></div></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>Leads por distrito según probabilidad <span id="ofTag"></span>
+        <div class="tog" id="ofTog"><button data-v="camp" class="on">Leads de la campaña</button><button data-v="cart">Cartera total</button></div></h3>
+      <div id="ofChart"></div><div class="legend" id="ofLeg"></div>
+      <div class="hint" style="color:#8E98AB;font-size:11.5px;margin-top:8px" id="ofHint"></div></div>
+    <div class="card"><h3>¿Cómo sale la probabilidad? <span>de 0 a 100 % por cliente</span></h3>
+      <div class="steps">
+        <div class="stp"><div class="n">1</div><div><b>Aprende del pasado</b><small>Con los clientes de mayo a agosto, que ya sabemos si tomaron un crédito de consumo, el modelo aprende qué perfiles lo toman: entidades que le prestaron hace poco, uso de tarjetas, % de su deuda en el banco, historial de desembolsos, ingreso…</small></div></div>
+        <div class="stp"><div class="n">2</div><div><b>Varios modelos votan</b><small>LightGBM + XGBoost + CatBoost, un modelo con julio corregido y uno de ranking se combinan; además sube la nota de quien tomó crédito el mes anterior.</small></div></div>
+        <div class="stp"><div class="n">3</div><div><b>Se ajusta con la realidad</b><small id="pasoCal"></small></div></div>
+      </div>
+      <div class="read" id="lectura"></div>
+      <div style="font-size:12px;color:#8E98AB;margin-top:10px">Cuántos clientes de la cartera hay en cada rango de probabilidad</div>
+      <div class="hist" id="hist"></div><div style="height:16px"></div></div>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const PAL=["#7C5CFF","#22B8CF","#F59F00","#40C057","#F06595","#4DABF7","#FF8787","#94D82D","#B197FC","#63E6BE","#FFD43B","#FFA94D"];
+const TIPOS=[["Recompra (crédito reciente)","#40C057"],["Cliente nuevo","#4DABF7"],["Primera oferta","#F5B700"]];
+const PRIOS=[["Llamar hoy","#40C057"],["Esta semana","#F5B700"],["Después","#5C6675"]];
+const EST=[["Pendiente","#6C7689"],["Contactado","#4DABF7"],["Interesado","#F5B700"],["Desembolsado","#40C057"],["No interesado","#FA5252"],["No contesta","#B197FC"]];
+const P0=v=>(100*v).toFixed(0)+" %";
+const BANDAS=[[`Alta (≥ ${P0(D.cortes.alta)})`,"#40C057"],[`Media (${P0(D.cortes.media)}–${P0(D.cortes.alta)})`,"#F5B700"],[`Baja (< ${P0(D.cortes.media)})`,"#FA5252"]];
+const banda=p=>p>=D.cortes.alta?0:p>=D.cortes.media?1:2;
+const OFC=["#FA5252","#40C057","#F59F00","#4DABF7"];
+const NA_COLOR="#FA5252", KEY="radar_credito_ediciones_v1";
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>Number(v).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ofModo="camp";
+let S=null, filtroA=null, nombresCustom=null, sel=null, colorMode="ases", metodo="eq";
+let OV={}; try{OV=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){OV={};}
+function guardarOV(){try{localStorage.setItem(KEY,JSON.stringify(OV));}catch(e){}}
+
+function nombres(n){const b=nombresCustom||[],o=[];for(let i=0;i<n;i++)o.push(b[i]&&b[i].trim()?b[i].trim():"Colocador "+String(i+1).padStart(2,"0"));return o;}
+function ini(n){const p=String(n).trim().split(/\s+/);if(p.length>1&&/^\d+$/.test(p[p.length-1]))return(p[0][0]+parseInt(p[p.length-1])).toUpperCase();
+  return(p.length>1?p[0][0]+p[1][0]:p[0].slice(0,2)).toUpperCase();}
+function serp(k,n){const b=Math.floor(k/n),q=k%n;return b%2===0?q:n-1-q;}
+function curveAt(a,f){return a[Math.max(0,Math.min(a.length-1,Math.round(f*(a.length-1))))];}
+function colorA(a){return a<0?NA_COLOR:PAL[a%PAL.length];}
+
+// ------------------------------------------------------------------ cálculo
+function calcular(){
+  const nCalls=Math.min(+$("nCalls").value,D.rows.length), nA=Math.max(1,Math.min(60,+$("nAses").value|0));
+  const ases=nombres(nA), asig=new Int32Array(nCalls).fill(-1), est=new Int8Array(nCalls), ed=new Uint8Array(nCalls);
+  const todos=[...Array(nA).keys()];
+  function reparte(idxs,eq){let k=0;for(const i of idxs)asig[i]=eq[serp(k++,eq.length)];}
+  if(metodo==="eq") reparte([...Array(nCalls).keys()],todos);
+  else{
+    const porZ={};for(let i=0;i<nCalls;i++)(porZ[D.rows[i][4]]=porZ[D.rows[i][4]]||[]).push(i);
+    const zPres=Object.keys(porZ).map(Number).sort((a,b)=>porZ[b].length-porZ[a].length), eqZ={};zPres.forEach(z=>eqZ[z]=[]);
+    todos.forEach(a=>{let best=zPres[0],bv=-1;for(const z of zPres){const v=porZ[z].length/(eqZ[z].length+1);if(v>bv){bv=v;best=z;}}eqZ[best].push(a);});
+    const resto=[];for(const z of zPres){if(eqZ[z].length)reparte(porZ[z],eqZ[z]);else resto.push(...porZ[z]);}
+    if(resto.length)reparte(resto,todos);
+  }
+  // ediciones del administrador (se guardan en este navegador)
+  for(let i=0;i<nCalls;i++){const o=OV[D.rows[i][0]];if(!o)continue;ed[i]=1;
+    if(o.a!==undefined&&o.a<nA)asig[i]=o.a; if(o.e!==undefined)est[i]=o.e;}
+  const team=ases.map((n,j)=>({nombre:n,j,leads:0,cred:0,zc:{},est:new Array(EST.length).fill(0)}));
+  const zs=D.zonas.map(z=>({...z,leads:0,cred:0,ases:new Set()}));
+  let nAsig=0,credAsig=0;const estTot=new Array(EST.length).fill(0);
+  for(let i=0;i<nCalls;i++){const r=D.rows[i],a=asig[i];estTot[est[i]]++;zs[r[4]].leads++;zs[r[4]].cred+=r[1];
+    if(a<0)continue;nAsig++;credAsig+=r[1];const t=team[a];t.leads++;t.cred+=r[1];t.est[est[i]]++;t.zc[r[4]]=(t.zc[r[4]]||0)+1;zs[r[4]].ases.add(a);}
+  team.forEach(t=>{let b=-1,bz=null;for(const z in t.zc)if(t.zc[z]>b){b=t.zc[z];bz=z;}t.zona=bz===null?"—":D.zonas[bz].name;});
+  const f=nAsig/D.n_cartera,cm=curveAt(D.curve.m,f),cr=curveAt(D.curve.r,f);
+  return {nCalls,nA,ases,asig,est,ed,team,zs,nAsig,credAsig,credAzar:nAsig*D.mean_p,credRegla:cm>0?credAsig*cr/cm:0,estTot,sin:nCalls-nAsig};
+}
+
+// ------------------------------------------------------------------ utilidades visuales
+function countUp(el,to,d=0,pre="",suf=""){const from=parseFloat(el.dataset.v||"0");el.dataset.v=to;const t0=performance.now();
+  (function f(ts){const x=Math.min(1,(ts-t0)/800),e=1-Math.pow(1-x,3);el.textContent=pre+fmt(from+(to-from)*e,d)+suf;if(x<1)requestAnimationFrame(f);})(t0);}
+function growLater(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-w]').forEach(el=>el.style.width=el.dataset.w)));}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+
+// ------------------------------------------------------------------ KPIs, equipo, dona, barras
+function pintarKPIs(){
+  const k=$("kpis");
+  if(!k.children.length)k.innerHTML=[["lista","Leads en campaña","#7C5CFF"],["asig","Asignados","#40C057"],["sin","Sin asignar","#FA5252"],
+    ["cred","Créditos esperados","#22B8CF"],["gest","Avance de gestión","#F5B700"]].map(([id,l,c])=>
+    `<div class="kpi" style="--c:${c}"><div class="l">${l}</div><div class="v" id="k_${id}">0</div><div class="s" id="s_${id}"></div></div>`).join("");
+  countUp($("k_lista"),S.nCalls);$("s_lista").textContent=`de ${fmt(D.n_cartera)} clientes · ${fmt(D.n_bloq)} bloqueados por riesgo no entran`;
+  countUp($("k_asig"),S.nAsig);$("s_asig").textContent=`a ${S.nA} colocadores · ≈ ${fmt(S.nAsig/S.nA)} c/u`;
+  countUp($("k_sin"),S.sin);$("s_sin").textContent=S.sin?"retirados por el administrador":"todo asignado ✓";
+  countUp($("k_cred"),S.credAsig);$("s_cred").innerHTML=`<b>+${fmt(S.credAsig-S.credAzar)} vs. al azar (${(S.credAsig/Math.max(S.credAzar,1e-9)).toFixed(1)}×)</b> · regla simple ${fmt(S.credRegla)}`;
+  const g=S.nCalls-S.estTot[0];countUp($("k_gest"),100*g/Math.max(S.nCalls,1),0,"","%");
+  $("s_gest").textContent=`${fmt(g)} gestionados · ${fmt(S.estTot[3])} desembolsados`;
+}
+function pintarEquipo(){
+  $("teamSub").textContent=`${S.nA} colocadores`;
+  $("team").innerHTML=S.team.map(t=>{const g=t.leads-t.est[0];
+    return `<div class="row ${filtroA===t.j?"sel":""}" style="animation-delay:${Math.min(t.j,12)*.03}s" onclick="filtrar(${t.j})">
+      <div class="av" style="background:${colorA(t.j)}">${esc(ini(t.nombre))}</div>
+      <div class="who"><b>${esc(t.nombre)}</b><small>${esc(t.zona)} · ${fmt(t.cred)} créd. esp. · ${fmt(g)} gestionados</small>
+      <div class="load">${t.est.map((v,i)=>i?`<i style="background:${EST[i][1]}" data-w="${(100*v/Math.max(t.leads,1)).toFixed(2)}%"></i>`:"").join("")}</div></div>
+      <div class="cnt">${fmt(t.leads)}</div></div>`;}).join("");
+  $("naRow").innerHTML=`<div class="row na ${filtroA===-1?"sel":""}" onclick="filtrar(-1)"><div class="av" style="background:${NA_COLOR}">!</div><div class="who"><b>SIN ASIGNAR</b>
+    <small>${S.sin?"clic para verlos y reasignarlos":"todo asignado ✓"}</small></div><div class="cnt">${fmt(S.sin)}</div></div>`;
+}
+function pintarDona(){
+  const svg=$("donut"),r=60,C=2*Math.PI*r,tot=Math.max(S.nCalls,1);
+  if(!svg.children.length)svg.innerHTML=`<circle r="${r}" cx="80" cy="80" stroke="#222939"></circle>`+EST.map((e,i)=>`<circle id="arc${i}" r="${r}" cx="80" cy="80" stroke="${e[1]}" style="stroke-dasharray:0 ${C}"></circle>`).join("");
+  let off=0;S.estTot.forEach((v,i)=>{const L=C*v/tot,a=$("arc"+i);a.style.strokeDasharray=`${Math.max(L-(v?1.5:0),0)} ${C}`;a.style.strokeDashoffset=-off;off+=L;});
+  countUp($("dTot"),100*(S.nCalls-S.estTot[0])/tot,0,"","%");
+  $("dleg").innerHTML=EST.map((e,i)=>`<div><span><i style="background:${e[1]}"></i>${e[0]}</span><b>${fmt(S.estTot[i])}</b></div>`).join("");
+}
+function pintarBarras(){
+  const mx=Math.max(1,...S.team.map(t=>t.leads));
+  $("bars").innerHTML=S.team.map(t=>`<div class="bar" onclick="filtrar(${t.j})"><div class="nm">${esc(t.nombre)}</div><div class="track">`+
+    [1,2,3,5,4,0].map(i=>`<i style="background:${EST[i][1]}" data-w="${(100*t.est[i]/mx).toFixed(2)}%"></i>`).join("")+
+    `</div><div class="v">${fmt(t.leads-t.est[0])}/${fmt(t.leads)}</div></div>`).join("")+
+    `<div class="legend">${EST.map(e=>`<span><i style="background:${e[1]}"></i>${e[0]}</span>`).join("")}</div>`;
+}
+function filasVisibles(){
+  const q=$("q").value.trim().toLowerCase(),out=[];
+  for(let i=0;i<S.nCalls;i++){const a=S.asig[i];if(filtroA!==null&&a!==filtroA)continue;
+    if(q){const nom=a<0?"sin asignar":S.ases[a].toLowerCase();if(!(String(D.rows[i][0]).toLowerCase().includes(q)||nom.includes(q)||EST[S.est[i]][0].toLowerCase().includes(q)))continue;}
+    out.push(i);}
+  return out;
+}
+function pintarTabla(){
+  const vis=filasVisibles(),filas=vis.slice(0,300).map(i=>{const r=D.rows[i],a=S.asig[i],nom=a<0?"SIN ASIGNAR":S.ases[a];
+    return `<tr class="${sel===i?"sel":""}" onclick="seleccionar(${i},true)"><td>${i+1}</td><td><b>${esc(r[0])}</b>${S.ed[i]?'<span class="edited">✎</span>':""}</td>
+    <td><div class="pb"><div class="av mini" style="background:${colorA(a)}">${a<0?"!":esc(ini(nom))}</div>${esc(nom)}</div></td>
+    <td>${esc(D.zonas[r[4]].name)}</td><td><div class="pb"><div class="pbar" style="width:${Math.round(60*r[1])+4}px"></div>${(100*r[1]).toFixed(0)}%</div></td>
+    <td><span class="tag" style="background:${EST[S.est[i]][1]}">${EST[S.est[i]][0]}</span></td>
+    <td><span class="tag" style="background:${OFC[r[8]]}">${D.ofertas[r[8]]}</span></td><td class="rz">${esc(D.razones[r[5]])}</td></tr>`;});
+  $("tbl").innerHTML=`<thead><tr><th>#</th><th>Cliente</th><th>Colocador</th><th>Zona</th><th>Probabilidad</th><th>Estado</th><th>Oferta sugerida</th><th>Por qué llamarlo</th></tr></thead><tbody>${filas.join("")}</tbody>`;
+  const quien=filtroA===null?"Lista priorizada":filtroA===-1?"Leads sin asignar":"Lista de "+S.ases[filtroA];
+  $("tblTitle").textContent=`${quien} · ${fmt(vis.length)} leads${vis.length>300?" (300 visibles, todo va al Excel)":""}${filtroA!==null?" · clic de nuevo para ver todos":""}`;
+}
+
+// ------------------------------------------------------------------ mapa
+let MAP=null,RENDER=null,capaPts=null,capaSel=null,tilesTok=0,baseLayers=[];
+const TILES=[
+  {u:"https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+   lab:"https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",a:"Mapa © Esri",max:16},
+  {u:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",a:"© OpenStreetMap · © CARTO",max:18},
+  {u:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",a:"© OpenStreetMap",max:18}];
+function ponerTiles(k){
+  const tok=++tilesTok;baseLayers.forEach(l=>MAP.removeLayer(l));baseLayers=[];
+  const T=TILES[k];let ok=0,err=0;
+  const base=L.tileLayer(T.u,{attribution:T.a,maxZoom:T.max,subdomains:"abcd"});
+  base.on("tileload",()=>ok++);
+  base.on("tileerror",()=>{err++;if(tok===tilesTok&&ok===0&&err>=4&&k+1<TILES.length)ponerTiles(k+1);});
+  base.addTo(MAP);baseLayers.push(base);
+  if(T.lab){const lab=L.tileLayer(T.lab,{maxZoom:T.max,pane:"etiquetas"});lab.addTo(MAP);baseLayers.push(lab);}
+}
+function iniciarMapa(){
+  if(!window.L){$("map").innerHTML='<div class="empty"><span class="big">🗺️</span>No se pudo cargar el mapa (sin internet).<br>La lista y la ficha siguen funcionando.</div>';return;}
+  MAP=L.map("map",{zoomControl:true,preferCanvas:true}).setView([-12.06,-77.0],11);
+  MAP.createPane("etiquetas");MAP.getPane("etiquetas").style.zIndex=450;MAP.getPane("etiquetas").style.pointerEvents="none";
+  RENDER=L.canvas({padding:.5,tolerance:4});ponerTiles(0);
+  capaPts=L.layerGroup().addTo(MAP);capaSel=L.layerGroup().addTo(MAP);
+}
+function colorPunto(i){return colorMode==="est"?EST[S.est[i]][1]:colorA(S.asig[i]);}
+function pintarMapa(){
+  $("zonaTag").innerHTML=D.ejemplo?'<span class="warn">distritos SIMULADOS (proporción por población)</span>':"ubicación del CRM";
+  const zs=S.zs.filter(z=>z.leads>0).sort((a,b)=>b.leads-a.leads);
+  $("zstrip").innerHTML=zs.map(z=>`<div class="zt" style="background:${z.color}" onclick="irZona(${z.lat},${z.lon})"><b>${esc(z.name)}</b>
+    <div class="n">${fmt(z.leads)}</div><small>${fmt(z.cred)} créd. esp. · ${z.ases.size} coloc.</small></div>`).join("");
+  $("mapLeg").innerHTML=colorMode==="est"?EST.map(e=>`<span><i style="background:${e[1]}"></i>${e[0]}</span>`).join("")
+    :S.team.slice(0,12).map(t=>`<span><i style="background:${colorA(t.j)}"></i>${esc(t.nombre)}</span>`).join("")+(S.sin?`<span><i style="background:${NA_COLOR}"></i>Sin asignar</span>`:"")
+    +'<span style="color:#8E98AB">· tamaño = probabilidad</span>';
+  if(!MAP)return;
+  capaPts.clearLayers();
+  for(let i=S.nCalls-1;i>=0;i--){ // los más probables se dibujan encima
+    const r=D.rows[i],c=colorPunto(i),off=filtroA!==null&&S.asig[i]!==filtroA;
+    const m=L.circleMarker([r[6],r[7]],{renderer:RENDER,radius:2.5+5*r[1],color:c,weight:off?0:1,fillColor:c,fillOpacity:off?.06:.72,opacity:off?0:.95});
+    m.on("click",()=>seleccionar(i,false));
+    m.bindTooltip(`<b>${esc(r[0])}</b> · ${(100*r[1]).toFixed(0)}% · ${esc(S.asig[i]<0?"Sin asignar":S.ases[S.asig[i]])}`,{direction:"top",offset:[0,-4]});
+    capaPts.addLayer(m);
+  }
+  marcarSel(false);
+}
+function marcarSel(volar){
+  if(!MAP)return;capaSel.clearLayers();if(sel===null||sel>=S.nCalls)return;
+  const r=D.rows[sel];
+  L.marker([r[6],r[7]],{icon:L.divIcon({className:"",html:'<div class="ring"></div>',iconSize:[22,22],iconAnchor:[11,11]}),interactive:false}).addTo(capaSel);
+  L.circleMarker([r[6],r[7]],{renderer:RENDER,radius:8,color:"#fff",weight:3,fillColor:colorPunto(sel),fillOpacity:1,interactive:false}).addTo(capaSel);
+  if(volar)MAP.flyTo([r[6],r[7]],Math.max(MAP.getZoom(),13),{duration:.6});
+}
+function irZona(lat,lon){if(MAP)MAP.flyTo([lat,lon],12,{duration:.6});}
+
+// ------------------------------------------------------------------ ficha editable
+let borrador=null;
+function seleccionar(i,volar){sel=i;const o=OV[D.rows[i][0]]||{};borrador={a:S.asig[i],e:S.est[i],n:o.n||""};pintarFicha();marcarSel(volar);pintarTabla();growLater();}
+function pintarFicha(){
+  const b=$("fichaBody");
+  if(sel===null||sel>=S.nCalls){$("fichaSub").textContent="clic en un punto o en la lista";
+    b.innerHTML='<div class="empty"><span class="big">👆</span>Haz clic en un punto del mapa o en una fila de la lista para ver el lead,<br>reasignarlo, cambiar su estado o dejar una nota.</div>';return;}
+  const r=D.rows[sel],z=D.zonas[r[4]];$("fichaSub").textContent=`#${sel+1} de la lista`;
+  b.innerHTML=`<div class="fh"><div class="av" style="background:${colorA(borrador.a)}">${borrador.a<0?"!":esc(ini(S.ases[borrador.a]))}</div>
+      <div><div class="id">Cliente ${esc(r[0])}${S.ed[sel]?'<span class="edited">✎ editado</span>':""}</div><small>${esc(z.name)} · ${D.ejemplo?"distrito simulado":"distrito del CRM"}</small></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8E98AB"><span>Probabilidad de tomar crédito</span><b style="color:#E8ECF3">${(100*r[1]).toFixed(0)}%</b></div>
+    <div class="prob"><div style="width:${(100*r[1]).toFixed(0)}%"></div></div>
+    <div class="fprob">De cada 100 clientes con un perfil como este, unos <b>${Math.round(100*r[1])}</b> toman el crédito de consumo (promedio de la cartera: ${(100*D.mean_p).toFixed(0)}).</div>
+    ${scoreBreakdown(r)}
+    <div class="tags"><span class="tag" style="background:${PRIOS[r[2]][1]}">${PRIOS[r[2]][0]}</span><span class="tag" style="background:${TIPOS[r[3]][1]}">${TIPOS[r[3]][0]}</span><span class="tag" style="background:${OFC[r[8]]}">${D.ofertas[r[8]]}</span></div>
+    <div class="why"><b>Por qué llamarlo:</b> ${esc(D.razones[r[5]])}<br><b>Qué ofrecerle:</b> ${esc(D.guiones[r[8]])}</div>
+    <div class="f"><label>Colocador asignado</label>
+      <select id="fA">${S.ases.map((n,j)=>`<option value="${j}" ${borrador.a===j?"selected":""}>${esc(n)}</option>`).join("")}<option value="-1" ${borrador.a<0?"selected":""}>— Sin asignar —</option></select>
+      <label>Estado</label><div class="chips">${EST.map((e,k)=>`<span class="chip ${borrador.e===k?"on":""}" style="--cc:${e[1]}" onclick="ponerEstado(${k})"><i style="background:${e[1]}"></i>${e[0]}</span>`).join("")}</div>
+      <label>Nota</label><textarea id="fN" placeholder="Ej.: pidió que lo llamen el lunes">${esc(borrador.n)}</textarea></div>
+    <div class="fbtns"><button class="btn main" onclick="guardarFicha()">💾 Guardar</button><button class="btn sm" onclick="deshacerFicha()">↺ Volver a lo del modelo</button></div>
+    <div class="nav"><a onclick="mover(-1)">◀ anterior</a><a onclick="mover(1)">siguiente ▶</a></div>`;
+  $("fA").onchange=e=>{borrador.a=+e.target.value;};
+  $("fN").oninput=e=>{borrador.n=e.target.value;};
+}
+function scoreBreakdown(r){
+  const m=r[10]||[],f=(v,pre="",suf="",d=0)=>v===null||v===undefined?"sin dato":pre+fmt(v,d)+suf;
+  const mets=`<div class="mets"><div class="met"><small>Ingreso mensual</small><b>${f(m[0],"S/ ")}</b></div>
+    <div class="met"><small>% de su deuda en el banco</small><b>${f(m[1],"","%",1)}</b></div>
+    <div class="met"><small>Entidades con consumo (3 m)</small><b>${f(m[2])}</b></div>
+    <div class="met"><small>Uso de tarjetas en el sistema</small><b>${f(m[3],"S/ ")}</b></div></div>`;
+  const sh=r[9];
+  const cab=`<div class="sbh"><b>Score breakdown (SHAP)</b><span class="badge">${esc(r[0])} · ${(100*r[1]).toFixed(1)}%</span></div>
+    <div class="sbsub">Ranking <b>#${sel+1}</b> · Oferta: <b>${esc(D.ofertas[r[8]])}</b> · Riesgo SBS: ✅ <b>Apto</b></div>`;
+  if(!sh)return `<div class="sb">${cab}<div style="font-size:12px;color:#8E98AB">Corre <b>src/preparar_shap.py</b> y vuelve a generar el tablero para ver qué variables pesan más en este cliente.</div></div>${mets}`;
+  const mx=Math.max(1e-9,...sh.map(x=>Math.abs(x[2])));
+  const filas=sh.map(([e,v,c])=>{const w=(100*Math.abs(c)/mx).toFixed(1)+"%";
+    return `<div class="shr"><div class="lb">${esc(D.etiquetas[e])} <small>(${esc(v)})</small></div>
+      <div class="dv"><div class="ng"><i style="background:#FA5252" data-w="${c<0?w:"0%"}"></i></div><div class="ps"><i style="background:#40C057" data-w="${c>0?w:"0%"}"></i></div></div>
+      <div class="im" style="color:${c>=0?"#8CE99A":"#FFA8A8"}">${c>=0?"+":""}${c.toFixed(2)}</div></div>`;}).join("");
+  return `<div class="sb">${cab}${filas}<div class="legend" style="margin-top:6px"><span><i style="background:#40C057"></i>sube la probabilidad</span><span><i style="background:#FA5252"></i>la baja</span></div></div>${mets}`;
+}
+function ponerEstado(k){borrador.e=k;pintarFicha();growLater();}
+function guardarFicha(){
+  const id=D.rows[sel][0];OV[id]={a:borrador.a,e:borrador.e,n:borrador.n,t:new Date().toISOString()};guardarOV();
+  generar(false,true);toast(`💾 Lead ${id} actualizado: ${EST[borrador.e][0]} · ${borrador.a<0?"sin asignar":S.ases[borrador.a]}`);
+}
+function deshacerFicha(){const id=D.rows[sel][0];delete OV[id];guardarOV();generar(false,true);seleccionar(sel,false);toast(`↺ Lead ${id} vuelve a lo que dijo el modelo`);}
+function mover(d){const vis=filasVisibles();if(!vis.length)return;let p=vis.indexOf(sel);p=p<0?0:Math.max(0,Math.min(vis.length-1,p+d));seleccionar(vis[p],true);}
+function borrarEdiciones(){const n=Object.keys(OV).length;if(!n){toast("No hay ediciones guardadas");return;}
+  if(!confirm(`¿Borrar las ${n} ediciones guardadas (estados, notas y reasignaciones)?`))return;OV={};guardarOV();generar(false);toast("Ediciones borradas");}
+
+// ------------------------------------------------------------------ oferta por distrito y explicación
+function pintarOferta(){
+  let filas;
+  if(ofModo==="cart"){filas=D.zonas.map((z,k)=>({k,name:z.name,c:D.cartera_band[k].slice()}));$("ofTag").textContent=`${fmt(D.n_cartera)} clientes`;}
+  else{filas=D.zonas.map((z,k)=>({k,name:z.name,c:[0,0,0]}));
+    for(let i=0;i<S.nCalls;i++){if(filtroA!==null&&S.asig[i]!==filtroA)continue;filas[D.rows[i][4]].c[banda(D.rows[i][1])]++;}
+    $("ofTag").textContent=`${fmt(filas.reduce((a,f)=>a+f.c[0]+f.c[1]+f.c[2],0))} leads${filtroA!==null?" · "+(filtroA<0?"sin asignar":S.ases[filtroA]):""}`;}
+  filas.forEach(f=>f.t=f.c.reduce((a,b)=>a+b,0));filas.sort((a,b)=>b.t-a.t);
+  const mx=Math.max(1,...filas.map(f=>f.t));
+  $("ofChart").innerHTML=filas.filter(f=>f.t>0).map(f=>`<div class="ofrow" onclick="irZona(${D.zonas[f.k].lat},${D.zonas[f.k].lon})" title="${esc(f.name)}: ${f.c.map((v,i)=>BANDAS[i][0]+" "+fmt(v)).join(" · ")}">
+    <div class="nm">${esc(f.name)}</div><div class="oftrack">${f.c.map((v,i)=>`<i style="background:${BANDAS[i][1]}" data-w="${(100*v/mx).toFixed(2)}%"></i>`).join("")}</div><div class="v">${fmt(f.t)}</div></div>`).join("");
+  const tot=[0,0,0];filas.forEach(f=>f.c.forEach((v,i)=>tot[i]+=v));const T=tot.reduce((a,b)=>a+b,0)||1;
+  const c=D.cortes;
+  $("ofHint").innerHTML=`Cortes sacados de la curva ROC de agosto (resultados reales): <b>Alta</b> desde ${P0(c.alta)}, donde solo hay ${P0(c.fpr_alta)} de falsas alarmas y se encuentra al ${P0(c.tpr_alta)} de los que tomaron crédito · <b>Media</b> desde ${P0(c.media)}, el punto óptimo de la curva (encuentra al ${P0(c.tpr_media)}) · <b>Baja</b> por debajo. Clic en un distrito para verlo en el mapa.`;
+  $("ofLeg").innerHTML=BANDAS.map((b,i)=>`<span><i style="background:${b[1]}"></i>${b[0]}: <b>&nbsp;${fmt(tot[i])}</b>&nbsp;(${(100*tot[i]/T).toFixed(0)}%)</span>`).join("");
+}
+function pintarExplicacion(){
+  $("pasoCal").textContent=`El puntaje se calibra con agosto (clientes que el modelo no vio): así el % coincide con lo que de verdad pasó. En agosto tomó crédito el ${(100*D.tasa_ago).toFixed(1)} % y el promedio del modelo en la cartera es ${(100*D.mean_p).toFixed(1)} %.`;
+  $("lectura").innerHTML=`<b>Cómo se lee:</b> si un cliente tiene <b>35 %</b>, de cada 100 clientes con un perfil como el suyo, unos 35 toman el crédito. No es seguro para esa persona: es una frecuencia.<br>
+    <b>¿Funciona?</b> En agosto ordenó a los clientes mucho mejor que una regla simple (AUC ${D.auc_m.toFixed(2)} vs ${D.auc_r.toFixed(2)}; 0.5 = azar).`;
+  const mx=Math.max(1,...D.hist);
+  $("hist").innerHTML=D.hist.map((v,i)=>`<div style="height:${Math.max(2,70*v/mx)}%" title="${i*10}–${i*10+10} %: ${fmt(v)} clientes"><span>${i*10}</span></div>`).join("");
+}
+
+// ------------------------------------------------------------------ orquestación
+function generar(anim,mantener){
+  S=calcular();
+  $("nCallsTxt").textContent=fmt(S.nCalls);$("porCol").textContent=`≈ ${fmt(S.nCalls/S.nA)} leads por colocador · top ${(100*S.nCalls/D.n_cartera).toFixed(0)}% de la cartera`;
+  const ne=Object.keys(OV).length;$("borrarTxt").textContent=ne?`↺ borrar ${ne} ediciones`:"sin ediciones";
+  if(filtroA!==null&&filtroA>=S.nA)filtroA=null;
+  if(sel!==null&&sel>=S.nCalls)sel=null;
+  if(sel!==null){const o=OV[D.rows[sel][0]]||{};borrador={a:S.asig[sel],e:S.est[sel],n:o.n||""};}
+  pintarKPIs();pintarEquipo();pintarDona();pintarBarras();pintarMapa();pintarTabla();pintarFicha();pintarOferta();growLater();
+  if(anim)toast(`⚡ Campaña generada: ${fmt(S.nAsig)} leads repartidos entre ${S.nA} colocadores`);
+}
+let tDeb=null;function generarSuave(){clearTimeout(tDeb);tDeb=setTimeout(()=>generar(false),120);}
+function filtrar(j){filtroA=filtroA===j?null:j;pintarEquipo();pintarMapa();pintarTabla();pintarOferta();growLater();}
+function toggleNombres(){const b=$("nombresBox");b.style.display=b.style.display==="block"?"none":"block";if(!$("nombres").value)$("nombres").value=nombres(+$("nAses").value).join("\n");}
+
+// ------------------------------------------------------------------ Excel (incluye estados, notas y reasignaciones)
+function fila(i){const r=D.rows[i],a=S.asig[i],o=OV[r[0]]||{};
+  return {"Orden":i+1,"ID_REGISTRO":r[0],"Colocador":a<0?"SIN ASIGNAR":S.ases[a],"Zona":D.zonas[r[4]].name,"Probabilidad":Math.round(r[1]*1000)/1000,
+    "Prioridad":PRIOS[r[2]][0],"Tipo de oportunidad":TIPOS[r[3]][0],"Oferta sugerida":D.ofertas[r[8]],"Qué ofrecer":D.guiones[r[8]],"Estado":EST[S.est[i]][0],"Nota":o.n||"","Editado":S.ed[i]?"Sí":"No",
+    "Por qué llamarlo":D.razones[r[5]]};}
+function hojas(){
+  const res=S.team.map(t=>{const o={"Colocador":t.nombre,"Zona principal":t.zona,"Leads":t.leads,"Créditos esperados":Math.round(t.cred*10)/10};
+    EST.forEach((e,k)=>o[e[0]]=t.est[k]);o["% gestionado"]=t.leads?Math.round(100*(t.leads-t.est[0])/t.leads):0;return o;});
+  res.push({"Colocador":"SIN ASIGNAR","Leads":S.sin});
+  const todos=[],porA=S.ases.map(()=>[]),na=[];
+  for(let i=0;i<S.nCalls;i++){const f=fila(i);todos.push(f);if(S.asig[i]<0)na.push(f);else porA[S.asig[i]].push(f);}
+  const out=[["Resumen",res],["Todos",todos]],usados=new Set(["Resumen","Todos","Sin asignar"]);
+  S.ases.forEach((n,j)=>{let nm=n.replace(/[\[\]:*?\/\\]/g,"").slice(0,31)||"Hoja";let k=1;while(usados.has(nm))nm=(nm.slice(0,27)+"_"+(k++)).slice(0,31);usados.add(nm);out.push([nm,porA[j]]);});
+  if(na.length)out.push(["Sin asignar",na]);return out;
+}
+function exportarExcel(){
+  const hs=hojas(),d=new Date(),nombre=`campana_asignacion_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  try{
+    if(window.XLSX){const wb=XLSX.utils.book_new();hs.forEach(([n,rows])=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{"(vacío)":""}]);
+        ws["!cols"]=Object.keys(rows[0]||{a:1}).map(k=>({wch:k==="Por qué llamarlo"?60:k==="Nota"?40:Math.max(12,k.length+2)}));XLSX.utils.book_append_sheet(wb,ws,n);});
+      XLSX.writeFile(wb,nombre+".xlsx");}
+    else{const x=v=>String(v??"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      let s='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+      hs.forEach(([n,rows])=>{const cols=Object.keys(rows[0]||{"(vacío)":""});s+=`<Worksheet ss:Name="${x(n)}"><Table><Row>`+cols.map(c=>`<Cell><Data ss:Type="String">${x(c)}</Data></Cell>`).join("")+"</Row>";
+        rows.forEach(r=>{s+="<Row>"+cols.map(c=>{const v=r[c];return typeof v==="number"?`<Cell><Data ss:Type="Number">${v}</Data></Cell>`:`<Cell><Data ss:Type="String">${x(v)}</Data></Cell>`;}).join("")+"</Row>";});
+        s+="</Table></Worksheet>";});
+      s+="</Workbook>";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"application/vnd.ms-excel"}));a.download=nombre+".xls";a.click();}
+    toast(`⬇ Excel listo: resumen + ${S.nA} hojas (una por colocador), con estados y notas`);
+  }catch(e){toast("No se pudo exportar: "+e.message);}
+}
+
+// ------------------------------------------------------------------ inicio
+$("mesPill").textContent=D.mes;$("nCalls").max=Math.min(30000,D.rows.length);
+$("foot").textContent=`Modelo: ensemble de boosting + julio corregido + ranking + historial de crédito · validado con clientes no vistos (AUC agosto ${D.auc_m.toFixed(3)} vs regla simple ${D.auc_r.toFixed(3)}; Kaggle público ${D.kaggle}) · probabilidades calibradas con agosto · las ediciones se guardan en este navegador · Los hipergaláticos · Data League 2026`;
+$("nCalls").addEventListener("input",generarSuave);$("nAses").addEventListener("input",generarSuave);
+$("nombres").addEventListener("input",()=>{nombresCustom=$("nombres").value.split("\n");generarSuave();});
+$("q").addEventListener("input",pintarTabla);
+document.querySelectorAll("#metodo button").forEach(b=>b.onclick=()=>{metodo=b.dataset.v;document.querySelectorAll("#metodo button").forEach(x=>x.classList.toggle("on",x===b));generar(true);});
+document.querySelectorAll("#tog button").forEach(b=>b.onclick=()=>{colorMode=b.dataset.v;document.querySelectorAll("#tog button").forEach(x=>x.classList.toggle("on",x===b));pintarMapa();});
+document.querySelectorAll("#ofTog button").forEach(b=>b.onclick=()=>{ofModo=b.dataset.v;document.querySelectorAll("#ofTog button").forEach(x=>x.classList.toggle("on",x===b));pintarOferta();growLater();});
+pintarExplicacion();iniciarMapa();generar(true);
+</script>
+</body>
+</html>

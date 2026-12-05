@@ -19,10 +19,10 @@ from sklearn.metrics import roc_auc_score
 # =====================================================================
 # 1. CONFIGURACIÓN
 # =====================================================================
-BASE_DIR = Path(__file__).resolve().parent          # .../modelo_mandujano
-DATA_DIR = BASE_DIR.parent / "data"                  # .../data
-OUT_DIR = BASE_DIR / "resultados"                    # tablas y listas de variables
-ENVIOS_DIR = BASE_DIR / "envios"                     # CSVs para Kaggle
+ROOT_DIR = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT_DIR / "data"
+OUT_DIR = ROOT_DIR / "models"             # tablas, hiperparámetros, variables y modelos
+ENVIOS_DIR = ROOT_DIR / "submissions"      # CSVs para Kaggle
 OUT_DIR.mkdir(exist_ok=True)
 ENVIOS_DIR.mkdir(exist_ok=True)
 

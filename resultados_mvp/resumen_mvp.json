@@ -1,0 +1,9 @@
+{
+  "n_clientes_sep": 68248,
+  "creditos_esperados_sep": 13215.494472989873,
+  "tasa_real_agosto": 0.19363925621040956,
+  "auc_agosto_modelo": 0.726676954685952,
+  "auc_agosto_regla": 0.6735550162918483,
+  "public_kaggle": 0.725772,
+  "nota_calibracion": "probabilidad calibrada con lo observado en agosto (supone que septiembre se comporta como agosto)"
+}

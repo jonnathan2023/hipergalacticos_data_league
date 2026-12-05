@@ -1,0 +1,21 @@
+# Datos de la competencia (prohibido subir a GitHub; data/ debe quedar vacía en el repo)
+data/*
+!data/.gitkeep
+
+# Salidas del MVP con filas o datos de clientes (solo para uso local)
+resultados_mvp/*.csv
+resultados_mvp/*.html
+!resultados_mvp/.gitkeep
+!resultados_mvp/resumen_mvp.json
+
+# Envíos regenerados localmente (se conserva la referencia enviada a Kaggle)
+submissions/*.csv
+!submissions/sub_ranking_lagy_SUBIDO.csv
+
+# Python / Jupyter / entrenamientos temporales
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+catboost_info/
+.venv/
+venv/
